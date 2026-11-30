@@ -1,6 +1,7 @@
 <p align="center">
   <img src="app/build/icon.svg" width="84" height="84" alt="">
 </p>
+<div align="center"><a href="https://www.producthunt.com/products/lynote-ai-study-agent?launch=lynote-ai-study-agent" target="_blank" rel="noopener noreferrer"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=123456&theme=light" alt="Featured on Product Hunt" width="250" height="55"/></a></div>
 
 <h1 align="center">Lynote NoteTaker</h1>
 
