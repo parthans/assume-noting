@@ -57,10 +57,10 @@
   "productName": "Assume Noting",
   "description": "Free, private, open-source AI meeting notes for Mac, Windows and Linux.",
   "author": "molly554",
-  "homepage": "https://github.com/molly554/local-ai-note-taker",
+  "homepage": "https://github.com/parthans/assume-noting",
   "repository": {
     "type": "git",
-    "url": "https://github.com/molly554/local-ai-note-taker.git"
+    "url": "https://github.com/parthans/assume-noting.git"
   },
   "license": "MIT"
 }

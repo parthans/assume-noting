@@ -1,14 +1,16 @@
+> This help page comes from [Lynote NoteTaker](https://github.com/lynote-ai/local-ai-note-taker), the project Assume Noting is a fork of. For downloads and voice models, see the [Assume Noting README](../README.md).
+
 # Lynote NoteTaker help
 
 Lynote NoteTaker records your microphone and call audio, transcribes the meeting, and writes a Summary alongside your own notes. Processing stays on your computer unless you turn on Cloud AI. No bot joins the call.
 
 ## Install
 
-Download Lynote NoteTaker from [GitHub Releases](https://github.com/molly554/local-ai-note-taker/releases/latest). Every computer needs at least 8 GB of memory.
+Download Lynote NoteTaker from [its releases](https://github.com/lynote-ai/local-ai-note-taker/releases/latest). Every computer needs at least 8 GB of memory.
 
 - **Windows:** Windows 10 version 2004 or later, x64. Run the `.exe` installer. The installer isn't signed: if Windows says it protected your PC, click More info, then Run anyway.
 - **Linux:** x64, Ubuntu 22.04 or a compatible newer system, with PulseAudio or PipeWire. Make the `.AppImage` executable in its file properties, then open it. If it doesn't open, install FUSE 2 first: `sudo apt install libfuse2` on Ubuntu 22.04, `sudo apt install libfuse2t64` on 24.04 and newer. GNOME needs the AppIndicator extension to show the tray icon.
-- **Mac:** there is no download. On Apple Silicon with macOS 14.4 or later it can be [built from source](building.md).
+- **Mac:** Assume Noting has a download for Apple Silicon with macOS 14.4 or later: see the [README](../README.md#install).
 
 On first run, Lynote NoteTaker downloads the models it needs. Windows and Linux also check transcription speed and stop setup if the computer cannot keep up. Recording works as soon as setup finishes. The notes model keeps downloading in the background, and notes and questions work offline once it's in. Calendar access and speaker names from calls are available on Mac only.
 
@@ -93,4 +95,4 @@ Removing the app keeps your data. To remove that too, export a backup if you wan
 
 ## Report a problem
 
-[Open a GitHub issue](https://github.com/molly554/local-ai-note-taker/issues) with your operating system, the app's version, what you did, what you expected and what happened. Leave private meeting content out of screenshots and reports.
+[Open a GitHub issue](https://github.com/parthans/assume-noting/issues) with your operating system, the app's version, what you did, what you expected and what happened. Leave private meeting content out of screenshots and reports.

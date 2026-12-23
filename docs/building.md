@@ -1,4 +1,4 @@
-# Build and run Lynote NoteTaker locally
+# Build and run Assume Noting locally
 
 ## You need
 
@@ -11,8 +11,8 @@
 ## Run it
 
 ```sh
-git clone https://github.com/molly554/local-ai-note-taker.git
-cd local-ai-note-taker
+git clone https://github.com/parthans/assume-noting.git
+cd assume-noting
 pnpm install --frozen-lockfile
 pnpm -C app native   # builds the audio, system and transcription helpers (first time, and after they change)
 pnpm dev             # opens the app from source
