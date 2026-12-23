@@ -12,9 +12,9 @@ it('uninstalling on Windows never deletes the profile: it holds every meeting', 
 })
 
 it('Windows and Linux builds have fixed file names, like the Mac one', () => {
-  expect(config).toContain('artifactName: Lynote-NoteTaker-mac-${arch}.${ext}')
-  expect(config).toContain('artifactName: Lynote-NoteTaker-windows-${arch}.${ext}')
-  expect(config).toContain('artifactName: Lynote-NoteTaker-linux-${arch}.${ext}')
+  expect(config).toContain('artifactName: Assume-Noting-mac-${arch}.${ext}')
+  expect(config).toContain('artifactName: Assume-Noting-windows-${arch}.${ext}')
+  expect(config).toContain('artifactName: Assume-Noting-linux-${arch}.${ext}')
 })
 
 it("the installer carries the app's own name, id and program name (src/shared/brand.ts), never upstream's", () => {
@@ -28,11 +28,8 @@ it("the installer carries the app's own name, id and program name (src/shared/br
   expect(lines.filter((l) => !l.trim().startsWith('#')).join('\n')).not.toMatch(/yogurt/i)
 })
 
-it('installed copies update from this fork, not from the app it was forked from', () => {
-  const feed = config.match(/^publish:\n((?:  .*\n)*)/m)?.[1] ?? ''
-  expect(feed).toContain('provider: github')
-  expect(feed).toMatch(/^  owner: (?!FrigadeHQ$).+$/m)
-  expect(feed).toMatch(/^  repo: (?!yogurt$).+$/m)
+it('never updates itself: an upstream release must not replace this build', () => {
+  expect(config).toMatch(/^publish: null$/m)
 })
 
 it("only Windows and Linux carry the colour tray icons (the Mac's package keeps its own files)", () => {

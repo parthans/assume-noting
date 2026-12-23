@@ -9,10 +9,10 @@ import { wrapLinuxBinary } from '../scripts/linux-launcher.cjs'
 // an in-app relaunch couldn't mount the AppImage again on Wayland
 function launch(env: Record<string, string>, args: string[] = []): string[] {
   const dir = mkdtempSync(join(tmpdir(), 'yogurt-launcher-'))
-  writeFileSync(join(dir, 'lynote-notetaker'), '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
-  chmodSync(join(dir, 'lynote-notetaker'), 0o755)
-  wrapLinuxBinary(dir, 'lynote-notetaker')
-  const out = execFileSync(join(dir, 'lynote-notetaker'), args, { env: { PATH: process.env.PATH!, ...env }, encoding: 'utf8' })
+  writeFileSync(join(dir, 'assume-noting'), '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
+  chmodSync(join(dir, 'assume-noting'), 0o755)
+  wrapLinuxBinary(dir, 'assume-noting')
+  const out = execFileSync(join(dir, 'assume-noting'), args, { env: { PATH: process.env.PATH!, ...env }, encoding: 'utf8' })
   return out.split('\n').filter(Boolean)
 }
 
@@ -28,7 +28,7 @@ it.skipIf(process.platform === 'win32')('X11 alone, Wayland without XWayland, or
 
 it.skipIf(process.platform === 'win32')('wrapping twice keeps the real binary', () => {
   const dir = mkdtempSync(join(tmpdir(), 'yogurt-launcher-'))
-  copyFileSync('/bin/echo', join(dir, 'lynote-notetaker'))
-  wrapLinuxBinary(dir, 'lynote-notetaker')
-  expect(() => wrapLinuxBinary(dir, 'lynote-notetaker')).toThrow()
+  copyFileSync('/bin/echo', join(dir, 'assume-noting'))
+  wrapLinuxBinary(dir, 'assume-noting')
+  expect(() => wrapLinuxBinary(dir, 'assume-noting')).toThrow()
 })

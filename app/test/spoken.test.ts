@@ -6,23 +6,23 @@ import { autonym, isNotesLanguage, spokenOf, whisperLanguage } from '../src/shar
 import { loadSettings, notesLanguageSetting, spokenSetting, updateSettings } from '../src/main/settings'
 
 describe('the spoken language setting', () => {
-  it('is what was picked, and English only when what is saved is not one of the choices', () => {
+  it('is what was picked, and auto when what is saved is not one of the choices', () => {
     expect(spokenOf('en')).toBe('en')
     expect(spokenOf('multi')).toBe('multi')
     expect(spokenOf('zh')).toBe('zh')
-    expect(spokenOf('klingon')).toBe('en')
-    expect(spokenOf(undefined)).toBe('en')
-    expect(spokenSetting({})).toBe('en')
+    expect(spokenOf('klingon')).toBe('multi')
+    expect(spokenOf(undefined)).toBe('multi')
+    expect(spokenSetting({})).toBe('multi')
     expect(spokenSetting({ spoken: 'multi' })).toBe('multi')
   })
-  it("with nothing picked it is the computer's own language when that can be picked, else English only", () => {
+  it("with nothing picked it is the computer's own language when that can be picked, else auto", () => {
     expect(spokenOf(undefined, 'zh-CN')).toBe('zh')
     expect(spokenOf(undefined, 'zh_TW')).toBe('zh')
     expect(spokenOf(undefined, 'pt-BR')).toBe('pt')
     expect(spokenOf(undefined, 'ja')).toBe('ja')
-    expect(spokenOf(undefined, 'en-GB')).toBe('en')
+    expect(spokenOf(undefined, 'en-GB')).toBe('multi')
     // Thai is one of the app's languages but not one that can be picked outright
-    expect(spokenOf(undefined, 'th')).toBe('en')
+    expect(spokenOf(undefined, 'th')).toBe('multi')
     expect(spokenSetting({}, 'ko')).toBe('ko')
     // a choice made is kept whatever the computer speaks
     expect(spokenSetting({ spoken: 'en' }, 'ko')).toBe('en')

@@ -244,7 +244,6 @@
   "Move up": "Mută în sus",
   "Move {file} to the Trash?": "Mutați {file} în Coș?",
   "Moved to the Trash": "Mutată în Coș",
-  "Multi-language": "Multilingv",
   "My notes": "Notițele mele",
   "Names from your calls": "Nume din apelurile dvs.",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Nume, produse și acronime pe care vreți ca Yogurt să le scrie corect în transcrieri și notițe.",
@@ -391,7 +390,6 @@
   "So your notes get the meeting's name and who was in it.": "Ca notițele să primească numele întâlnirii și cine a participat.",
   "Some of this meeting couldn't be transcribed.": "O parte din această întâlnire nu a putut fi transcrisă.",
   "Spoken language": "Limba vorbită",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Alegeți limba întâlnirilor dvs. Multilingv recunoaște limba care se vorbește.",
   "Notes language": "Limba notițelor",
   "The language your notes are written in.": "Limba în care sunt scrise notițele dvs.",
   "Same as the meeting": "Aceeași ca la întâlnire",
@@ -506,7 +504,6 @@
   "Yogurt is recording": "Yogurt înregistrează",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt pregătește transcrierea. Se întâmplă o singură dată, apoi totul rulează pe Mac-ul dvs.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt pregătește transcrierea. Se întâmplă o singură dată, apoi totul rulează pe computerul dvs.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt recunoaște limba vorbită. Alegeți asta pentru întâlnirile care nu sunt în engleză.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt are nevoie de un Mac cu cel puțin 8 GB de memorie.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt rulează în întregime pe computerul tău, iar acesta nu este suficient de puternic. Are nevoie de cel puțin 8 GB de memorie.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt citește numele afișate de Zoom, Meet și Teams, ca transcrierea să spună cine a vorbit în loc de Ceilalți.",
@@ -536,11 +533,6 @@
   "and {count} more": "și încă {count}",
   "{app} call": "Apel {app}",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} limbă acceptată",
-    "few": "{count} limbi acceptate",
-    "other": "{count} de limbi acceptate"
-  },
   "{count} meetings": {
     "one": "{count} întâlnire",
     "few": "{count} întâlniri",

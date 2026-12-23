@@ -247,7 +247,6 @@
   "Move up": "Переместить вверх",
   "Move {file} to the Trash?": "Переместить {file} в Корзину?",
   "Moved to the Trash": "Перемещено в Корзину",
-  "Multi-language": "Несколько языков",
   "My notes": "Мои заметки",
   "Names from your calls": "Имена из ваших звонков",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Имена, продукты и аббревиатуры, которые Yogurt должен правильно писать в расшифровках и заметках.",
@@ -394,7 +393,6 @@
   "So your notes get the meeting's name and who was in it.": "Чтобы в заметках были название встречи и участники.",
   "Some of this meeting couldn't be transcribed.": "Часть этой встречи не удалось расшифровать.",
   "Spoken language": "Язык речи",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Выберите язык ваших встреч. «Несколько языков» определяет, на каком языке говорят.",
   "Notes language": "Язык заметок",
   "The language your notes are written in.": "Язык, на котором пишутся ваши заметки.",
   "Same as the meeting": "Как на встрече",
@@ -510,7 +508,6 @@
   "Yogurt is recording": "Yogurt записывает",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt настраивает расшифровку. Это нужно сделать один раз, потом всё работает на вашем Mac.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt настраивает расшифровку. Это нужно сделать один раз, потом всё работает на вашем компьютере.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt определяет, на каком языке говорят. Выберите это для встреч не на английском.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Для Yogurt нужен Mac с памятью не меньше 8 ГБ.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt работает целиком на вашем компьютере, а этот недостаточно мощный. Нужно не меньше 8 ГБ памяти.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt читает имена, которые показывают Zoom, Meet и Teams, поэтому в расшифровке видно, кто говорил, а не «Собеседники».",
@@ -540,12 +537,6 @@
   "and {count} more": "и ещё {count}",
   "{app} call": "Звонок в {app}",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "Поддерживается {count} язык",
-    "few": "Поддерживается {count} языка",
-    "many": "Поддерживается {count} языков",
-    "other": "Поддерживается {count} языка"
-  },
   "{count} meetings": {
     "one": "{count} встреча",
     "few": "{count} встречи",

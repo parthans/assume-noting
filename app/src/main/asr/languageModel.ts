@@ -1,0 +1,27 @@
+import { existsSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import type { Spoken } from '../../shared/spoken'
+
+/** Auto (Multi-language) listens for these, first one first: what the Hinglish model was trained on */
+export const AUTO_LANGUAGES = ['hi', 'en'] as const
+
+/**
+ * Speech models for one spoken language, kept next to the app's own in models/asr. Whisper fine-tunes in whisper.cpp's
+ * format, put there by hand (scripts/indian-models.md). Without the file the app's own model listens, as before.
+ */
+export const LANGUAGE_MODELS: Partial<Record<Spoken, string>> = {
+  multi: 'ggml-hinglish-q5_0.bin',
+  hi: 'ggml-hinglish-q5_0.bin',
+  mr: 'ggml-marathi-q5_0.bin',
+}
+
+export function modelForLanguage(standard: string | undefined, spoken: Spoken, exists: (p: string) => boolean = existsSync): string | undefined {
+  const file = LANGUAGE_MODELS[spoken]
+  if (!standard || !file) return standard
+  const own = join(dirname(standard), file)
+  return exists(own) ? own : standard
+}
+
+/** the languages to choose between on every chunk: only with the Hinglish model listening for Multi-language */
+export const autoLanguages = (model: string | undefined, spoken: Spoken): readonly string[] | undefined =>
+  spoken === 'multi' && model && basename(model) === LANGUAGE_MODELS.multi ? AUTO_LANGUAGES : undefined

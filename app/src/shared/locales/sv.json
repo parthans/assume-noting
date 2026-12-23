@@ -241,7 +241,6 @@
   "Move up": "Flytta upp",
   "Move {file} to the Trash?": "Flytta {file} till papperskorgen?",
   "Moved to the Trash": "Flyttad till papperskorgen",
-  "Multi-language": "Flerspråkigt",
   "My notes": "Mina anteckningar",
   "Names from your calls": "Namn från dina samtal",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Namn, produkter och förkortningar som du vill att Yogurt stavar rätt i dina transkriptioner och anteckningar.",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "Så att dina anteckningar får mötets namn och vilka som var med.",
   "Some of this meeting couldn't be transcribed.": "En del av mötet kunde inte transkriberas.",
   "Spoken language": "Talat språk",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Välj språket i dina möten. Flerspråkigt lyssnar efter vilket språk som talas.",
   "Notes language": "Anteckningarnas språk",
   "The language your notes are written in.": "Språket som dina anteckningar skrivs på.",
   "Same as the meeting": "Samma som mötet",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "Yogurt spelar in",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt konfigurerar transkriptionen. Det sker en gång, sedan körs allt på din Mac.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt konfigurerar transkriptionen. Det sker en gång, sedan körs allt på din dator.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt lyssnar efter vilket språk som talas. Välj det för möten som inte är på engelska.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt behöver en Mac med minst 8 GB minne.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt körs helt på din dator, och den här är inte tillräckligt kraftfull. Den behöver minst 8 GB minne.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt läser namnen som Zoom, Meet och Teams visar, så att transkriptionen säger vem som pratade i stället för Andra.",
@@ -532,10 +529,6 @@
   "and {count} more": "och {count} till",
   "{app} call": "{app}-samtal",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} språk stöds",
-    "other": "{count} språk stöds"
-  },
   "{count} meetings": {
     "one": "{count} möte",
     "other": "{count} möten"

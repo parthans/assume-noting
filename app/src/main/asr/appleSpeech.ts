@@ -14,7 +14,7 @@ export const appleSpeechAvailable = (h: SpeechHost): boolean => h.platform === '
 /** whisper's language names → ISO 639-1 codes (what a locale starts with) */
 const CODES: Record<string, string> = {
   english: 'en', spanish: 'es', german: 'de', french: 'fr', japanese: 'ja', italian: 'it', portuguese: 'pt', chinese: 'zh', korean: 'ko',
-  dutch: 'nl', russian: 'ru', arabic: 'ar', hindi: 'hi', turkish: 'tr', polish: 'pl', swedish: 'sv', danish: 'da', norwegian: 'no', finnish: 'fi',
+  dutch: 'nl', russian: 'ru', arabic: 'ar', hindi: 'hi', marathi: 'mr', turkish: 'tr', polish: 'pl', swedish: 'sv', danish: 'da', norwegian: 'no', finnish: 'fi',
   ukrainian: 'uk', czech: 'cs', greek: 'el', hebrew: 'he', indonesian: 'id', vietnamese: 'vi', thai: 'th', romanian: 'ro', hungarian: 'hu', catalan: 'ca', malay: 'ms',
 }
 export const languageCode = (whisperName: string | null | undefined): string | null => {

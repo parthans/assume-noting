@@ -247,7 +247,6 @@
   "Move up": "Posunout nahoru",
   "Move {file} to the Trash?": "Přesunout {file} do koše?",
   "Moved to the Trash": "Přesunuto do koše",
-  "Multi-language": "Více jazyků",
   "My notes": "Moje poznámky",
   "Names from your calls": "Jména z vašich hovorů",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Jména, produkty a zkratky, které má Yogurt v přepisech a poznámkách psát správně.",
@@ -394,7 +393,6 @@
   "So your notes get the meeting's name and who was in it.": "Aby vaše poznámky měly název schůzky a seznam účastníků.",
   "Some of this meeting couldn't be transcribed.": "Část této schůzky se nepodařilo přepsat.",
   "Spoken language": "Mluvený jazyk",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Vyberte jazyk svých schůzek. Volba Více jazyků rozpozná, kterým jazykem se mluví.",
   "Notes language": "Jazyk poznámek",
   "The language your notes are written in.": "Jazyk, ve kterém se píší vaše poznámky.",
   "Same as the meeting": "Stejný jako na schůzce",
@@ -510,7 +508,6 @@
   "Yogurt is recording": "Yogurt nahrává",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt nastavuje přepis. Stane se to jen jednou, pak vše běží na vašem Macu.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt nastavuje přepis. Stane se to jen jednou, pak vše běží na vašem počítači.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt pozná, jakým jazykem se mluví. Zvolte to pro schůzky, které nejsou v angličtině.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt potřebuje Mac s alespoň 8 GB paměti.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt běží celý na vašem počítači a tento na to nestačí. Potřebuje alespoň 8 GB paměti.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt čte jména, která ukazují Zoom, Meet a Teams, takže přepis uvádí, kdo mluvil, místo Ostatní.",
@@ -540,12 +537,6 @@
   "and {count} more": "a ještě {count}",
   "{app} call": "Hovor v {app}",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "Podporován {count} jazyk",
-    "few": "Podporovány {count} jazyky",
-    "many": "Podporováno {count} jazyka",
-    "other": "Podporováno {count} jazyků"
-  },
   "{count} meetings": {
     "one": "{count} schůzka",
     "few": "{count} schůzky",

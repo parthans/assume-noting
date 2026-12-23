@@ -25,9 +25,9 @@ describe('each helper gets only what it uses', () => {
   })
 })
 
-it("the app and Electron's helpers never get more than they need", () => {
-  expect(keys(join(build, 'entitlements.mac.inherit.plist'))).toEqual(['com.apple.security.cs.allow-jit'])
-  expect(keys(join(build, 'entitlements.mac.plist'))).not.toContain('com.apple.security.cs.disable-library-validation')
+it("the app and Electron's helpers get only what an ad hoc signature needs", () => {
+  expect(keys(join(build, 'entitlements.mac.inherit.plist'))).toEqual(['com.apple.security.cs.allow-jit', 'com.apple.security.cs.disable-library-validation'])
+  expect(keys(join(build, 'entitlements.mac.plist'))).toContain('com.apple.security.cs.disable-library-validation')
 })
 
 describe('signing tries again, like electron-builder does', () => {

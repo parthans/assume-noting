@@ -16,16 +16,18 @@ const fake = <T>(app: ElectronApplication, fn: string, arg?: unknown): Promise<T
 const languages = async (app: ElectronApplication) => (await fake<{ languages: string[] }>(app, 'prompts')).languages
 const saved = (userData: string) => JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).spoken
 
-test('@everywhere the spoken language picker: English only by default, Multi-language for the recording going on, remembered and shown in Settings', async () => {
+test('@everywhere the spoken language picker: Auto by default, English only or Auto for the recording going on, remembered and shown in Settings', async () => {
   const a = await launch()
   const { app, page } = a
   try {
     await page.getByRole('button', { name: 'Start recording', exact: true }).click()
     await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
+    await expect(page.getByTestId('spoken-name')).toHaveText('Auto')
+    await page.getByTestId('spoken-chip').click()
+    await page.getByTestId('spoken-en').click()
     await expect(page.getByTestId('spoken-name')).toHaveText('English')
-    // whisper is told English, nothing is detected
-    await expect.poll(async () => (await languages(app)).length, { timeout: 30_000 }).toBeGreaterThan(0)
-    expect(new Set(await languages(app))).toEqual(new Set(['en']))
+    // whisper is told English from the next words on
+    await expect.poll(async () => (await languages(app)).at(-1), { timeout: 30_000 }).toBe('en')
 
     await page.getByTestId('spoken-chip').click()
     const menu = page.getByTestId('spoken-menu')
@@ -33,15 +35,15 @@ test('@everywhere the spoken language picker: English only by default, Multi-lan
     await expect(page.getByTestId('spoken-en')).toContainText('English only')
     await expect(page.getByTestId('spoken-en')).toContainText('Highest quality')
     await expect(page.getByTestId('spoken-en')).toHaveAttribute('aria-checked', 'true')
-    await expect(page.getByTestId('spoken-multi')).toContainText('Multi-language')
-    await expect(page.getByTestId('spoken-multi')).toContainText('99 languages supported')
-    await expect(page.getByTestId('spoken-multi-info')).toHaveAttribute('title', /not in English/)
+    await expect(page.getByTestId('spoken-multi')).toContainText('Auto')
+    await expect(page.getByTestId('spoken-multi')).toContainText('Hindi and English')
+    await expect(page.getByTestId('spoken-multi-info')).toHaveAttribute('title', /Marathi/)
 
     // the recording going on detects from its next words, and the choice is kept for the next ones
     const told = (await languages(app)).length
     await page.getByTestId('spoken-multi').click()
     await expect(menu).toHaveCount(0)
-    await expect(page.getByTestId('spoken-name')).toHaveText('Multi-language')
+    await expect(page.getByTestId('spoken-name')).toHaveText('Auto')
     await expect.poll(() => saved(a.userData)).toBe('multi')
     await expect.poll(async () => (await languages(app)).slice(told), { timeout: 30_000 }).toContain('auto')
     await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
@@ -67,11 +69,11 @@ test('@everywhere the spoken language picker: English only by default, Multi-lan
     await expect.poll(() => saved(a.userData)).toBe('multi')
   } finally { await app.close() }
 
-  // after a relaunch the next recording starts in Multi-language
+  // after a relaunch the next recording starts in Auto
   const b = await launch(a.userData)
   try {
     await b.page.getByRole('button', { name: 'Start recording', exact: true }).click()
-    await expect(b.page.getByTestId('spoken-name')).toHaveText('Multi-language')
+    await expect(b.page.getByTestId('spoken-name')).toHaveText('Auto')
     await expect.poll(async () => (await languages(b.app)).length, { timeout: 30_000 }).toBeGreaterThan(0)
     expect(new Set(await languages(b.app))).toEqual(new Set(['auto']))
   } finally { await b.app.close() }

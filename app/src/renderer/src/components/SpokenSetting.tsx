@@ -4,7 +4,7 @@ import { ChevronDown, FileText, Languages } from 'lucide-react'
 import { NOTES_LANGUAGES, SPOKEN, autonym, type NotesLanguage, type Spoken } from '../../../shared/spoken'
 import { t } from '../../../shared/i18n'
 
-const label = (s: Spoken) => (s === 'en' ? t('English only') : s === 'multi' ? t('Multi-language') : autonym(s))
+const label = (s: Spoken) => (s === 'en' ? t('English only') : s === 'multi' ? 'Auto (Hindi and English)' : autonym(s))
 
 /** The spoken language as a select: in Settings, and on the empty home, where it is seen before the first recording */
 export function SpokenSelect({ id, testId }: { id: string; testId: string }) {
@@ -29,7 +29,7 @@ export function SpokenSetting() {
       <span className="settings-permission-icon"><Languages size={17} strokeWidth={1.75} aria-hidden="true" /></span>
       <div className="settings-row-copy">
         <label htmlFor="settings-spoken" className="settings-label">{t('Spoken language')}</label>
-        <p className="settings-description">{t('Pick the language of your meetings. Multi-language listens for whichever is spoken.')}</p>
+        <p className="settings-description">{'Pick the language of your meetings. Auto follows you between Hindi and English. Pick Marathi before a Marathi meeting.'}</p>
       </div>
       <SpokenSelect id="settings-spoken" testId="settings-spoken" />
     </div>

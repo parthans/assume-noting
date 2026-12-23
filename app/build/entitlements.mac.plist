@@ -4,6 +4,8 @@
 <dict>
   <!-- V8 compiles JavaScript at run time -->
   <key>com.apple.security.cs.allow-jit</key><true/>
+  <!-- signed ad hoc on this Mac: Electron has no matching team id -->
+  <key>com.apple.security.cs.disable-library-validation</key><true/>
   <!-- The helpers below are Yogurt's children, so the Mac checks these on Yogurt itself and names Yogurt in its prompts -->
   <!-- the microphone, while a meeting records -->
   <key>com.apple.security.device.audio-input</key><true/>

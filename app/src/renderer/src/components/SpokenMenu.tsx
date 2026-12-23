@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Check, ChevronDown, Info, Languages } from 'lucide-react'
-import { SPOKEN_LANGUAGES, WHISPER_LANGUAGES, autonym, type Spoken } from '../../../shared/spoken'
+import { SPOKEN_LANGUAGES, autonym, type Spoken } from '../../../shared/spoken'
 import { t } from '../../../shared/i18n'
 
 /** the names shown on the chip and in Settings */
-export const spokenName = (s: Spoken): string => (s === 'en' ? t('English') : s === 'multi' ? t('Multi-language') : autonym(s))
+export const spokenName = (s: Spoken): string => (s === 'en' ? t('English') : s === 'multi' ? 'Auto' : autonym(s))
 
 /**
  * The spoken language under the note's bar, beside the mic, as a menu: English only (faster, nothing guessed),
@@ -56,7 +56,7 @@ export function SpokenMenu() {
   if (!spoken) return null
   const row = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm hover:bg-[var(--line)] focus-visible:bg-[var(--line)] focus-visible:outline-none'
   const tick = (on: boolean) => <Check size={15} aria-hidden="true" className={`ms-auto shrink-0 ${on ? '' : 'invisible'}`} />
-  const about = t('Yogurt listens for the language being spoken. Pick it for meetings that are not in English.')
+  const about = 'Assume Noting listens for Hindi or English as each person speaks. Pick Marathi before a Marathi meeting.'
   return (
     <div ref={root} className="relative flex min-w-0 items-center">
       <button ref={button} data-testid="spoken-chip" aria-haspopup="menu" aria-expanded={!!open} title={t('Spoken language')}
@@ -78,9 +78,9 @@ export function SpokenMenu() {
           </button>
           <button role="menuitemradio" aria-checked={spoken === 'multi'} data-testid="spoken-multi" onClick={() => choose('multi')} className={row}>
             <span className="flex min-w-0 flex-col">
-              <span>{t('Multi-language')}</span>
+              <span>Auto</span>
               <span className="flex items-center gap-1.5 text-xs text-muted">
-                {t('{count} languages supported', { count: WHISPER_LANGUAGES })}
+                Hindi and English, switch any time
                 <span data-testid="spoken-multi-info" title={about} aria-label={about}><Info size={12} aria-hidden="true" /></span>
               </span>
             </span>

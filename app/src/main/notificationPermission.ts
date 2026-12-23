@@ -8,8 +8,11 @@ import { loadSettings, updateSettings } from './settings'
 
 /** A designated requirement includes the bundle ID and signer, but no install path or build version. */
 export function notificationIdentity(output: string): string | null {
-  const requirement = output.match(/^designated => .+$/m)?.[0].trim()
-  return requirement && /identifier "[^"]+"/.test(requirement) && /certificate |anchor |cdhash /.test(requirement) ? requirement : null
+  // a self-signed (ad-hoc) build prints "# designated => cdhash ...", with no identifier: the hash is the identity
+  const requirement = output.match(/^(?:# )?designated => .+$/m)?.[0].replace(/^# /, '').trim()
+  if (!requirement) return null
+  const signed = /identifier "[^"]+"/.test(requirement) && /certificate |anchor |cdhash /.test(requirement)
+  return signed || /^designated => cdhash /.test(requirement) ? requirement : null
 }
 
 /** Remember a successful post for this signed app, never a migrated profile's unscoped flag. */

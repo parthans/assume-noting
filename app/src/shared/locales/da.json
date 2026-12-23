@@ -241,7 +241,6 @@
   "Move up": "Flyt op",
   "Move {file} to the Trash?": "Vil du flytte {file} til papirkurven?",
   "Moved to the Trash": "Flyttet til papirkurven",
-  "Multi-language": "Flersproget",
   "My notes": "Mine noter",
   "Names from your calls": "Navne fra dine opkald",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Navne, produkter og forkortelser, som Yogurt skal stave rigtigt i dine transskriptioner og noter.",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "Så dine noter får mødets navn og hvem der var med.",
   "Some of this meeting couldn't be transcribed.": "En del af dette møde kunne ikke transskriberes.",
   "Spoken language": "Talesprog",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Vælg sproget i dine møder. Flersproget lytter efter, hvilket sprog der tales.",
   "Notes language": "Noternes sprog",
   "The language your notes are written in.": "Det sprog, dine noter skrives på.",
   "Same as the meeting": "Samme som mødet",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "Yogurt optager",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt sætter transskription op. Det sker én gang, derefter kører det hele på din Mac.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt sætter transskription op. Det sker én gang, derefter kører det hele på din computer.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt lytter efter, hvilket sprog der tales. Vælg det til møder, der ikke er på engelsk.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt kræver en Mac med mindst 8 GB hukommelse.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt kører helt på din computer, og denne er ikke kraftig nok. Den kræver mindst 8 GB hukommelse.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt læser de navne, Zoom, Meet og Teams viser, så din transskription siger, hvem der talte, i stedet for Andre.",
@@ -532,10 +529,6 @@
   "and {count} more": "og {count} mere",
   "{app} call": "{app}-opkald",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} sprog understøttes",
-    "other": "{count} sprog understøttes"
-  },
   "{count} meetings": {
     "one": "{count} møde",
     "other": "{count} møder"

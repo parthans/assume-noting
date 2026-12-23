@@ -241,7 +241,6 @@
   "Move up": "Mozgatás fel",
   "Move {file} to the Trash?": "Áthelyezed a Kukába: {file}?",
   "Moved to the Trash": "Áthelyezve a Kukába",
-  "Multi-language": "Többnyelvű",
   "My notes": "Saját jegyzetek",
   "Names from your calls": "Nevek a hívásaidból",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Nevek, termékek és rövidítések, amelyeket a Yogurt helyesen írjon az átirataidban és jegyzeteidben.",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "Így a jegyzeteidben benne lesz a megbeszélés neve és a résztvevők.",
   "Some of this meeting couldn't be transcribed.": "A megbeszélés egy részét nem sikerült átírni.",
   "Spoken language": "Beszélt nyelv",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Válaszd ki a megbeszéléseid nyelvét. A Többnyelvű felismeri, milyen nyelven beszélnek.",
   "Notes language": "Jegyzetek nyelve",
   "The language your notes are written in.": "Az a nyelv, amelyen a jegyzeteid készülnek.",
   "Same as the meeting": "Ugyanaz, mint a megbeszélésé",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "A Yogurt rögzít",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "A Yogurt beállítja az átírást. Ez egyszer történik meg, utána minden a Maceden fut.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "A Yogurt beállítja az átírást. Ez egyszer történik meg, utána minden a számítógépeden fut.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "A Yogurt felismeri, milyen nyelven beszélnek. Válaszd ezt a nem angol nyelvű megbeszélésekhez.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "A Yogurthoz legalább 8 GB memóriával rendelkező Mac kell.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "A Yogurt teljesen a számítógépeden fut, és ez a gép nem elég erős hozzá. Legalább 8 GB memória kell.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "A Yogurt beolvassa a Zoom, a Meet és a Teams által mutatott neveket, így az átiratban az áll, ki beszélt, nem az, hogy Mások.",
@@ -532,10 +529,6 @@
   "and {count} more": "és még {count}",
   "{app} call": "{app}-hívás",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} támogatott nyelv",
-    "other": "{count} támogatott nyelv"
-  },
   "{count} meetings": {
     "one": "{count} megbeszélés",
     "other": "{count} megbeszélés"

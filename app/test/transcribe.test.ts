@@ -176,6 +176,36 @@ describe('transcribe', () => {
     expect(s.seen[3].fields.language).toBe('auto')
   })
 
+  it('switching languages: every chunk is detected afresh, never locked, and an odd language is read again in the first', async () => {
+    const s = await stub([say('नमस्ते सब लोग', 'hindi', 0.99), say('Hello everyone', 'english', 0.99), say('سلام', 'urdu', 0.9), say('सलाम', 'hindi', 0)])
+    const heard: string[] = []
+    const tr = createTranscriber({ url: async () => s.url, among: () => ['hi', 'en'], onLanguage: (_t, lang) => heard.push(lang) })
+    await tr(chunk('me', 0)); await tr(chunk('me', 2000))
+    const out = await tr(chunk('me', 4000))
+    expect(s.seen.map((x) => x.fields.language)).toEqual(['auto', 'auto', 'auto', 'hi'])
+    expect(heard).toEqual(['hindi', 'english', 'hindi'])
+    expect(out[0].text).toBe('सलाम')
+  })
+
+  it('switching languages inside one chunk: too few words for its length, so each side of the pause is read by itself', async () => {
+    const s = await stub([say('नमस्ते', 'hindi', 0.99), say('नमस्ते सब लोग', 'hindi', 0.99), say('Shall we start', 'english', 0.99)])
+    const samples = new Float32Array(16000 * 6).map((_, i) => (i > 44_800 && i < 51_200 ? 0 : Math.sin(i / 5) * 0.3))
+    const heard: string[] = []
+    const out = await createTranscriber({ url: async () => s.url, among: () => ['hi', 'en'], onLanguage: (_t, l) => heard.push(l) })({ track: 'me', startMs: 1000, samples })
+    expect(s.seen).toHaveLength(3)
+    expect(out.map((l) => l.text)).toEqual(['नमस्ते सब लोग', 'Shall we start'])
+    expect(out[1].startMs).toBeGreaterThan(3900)
+    expect(heard).toEqual(['hindi', 'english'])
+  })
+
+  it('two changes inside one chunk: a side that still comes back thin is cut again', async () => {
+    const s = await stub([say('बजट', 'hindi'), say('बजट', 'hindi'), say('Riya will book the room', 'english'), say('बजट पाँच हज़ार से ऊपर नहीं', 'hindi'), say('Agreed let us check again on Friday', 'english')])
+    // 14 s with a longer pause at 9 s and a shorter one at 4 s
+    const samples = new Float32Array(16000 * 14).map((_, i) => ((i > 64_000 && i < 70_000) || (i > 144_000 && i < 156_000) ? 0 : Math.sin(i / 5) * 0.3))
+    const out = await createTranscriber({ url: async () => s.url, among: () => ['hi', 'en'] })({ track: 'me', startMs: 0, samples })
+    expect(out.map((l) => l.text)).toEqual(['Riya will book the room', 'बजट पाँच हज़ार से ऊपर नहीं', 'Agreed let us check again on Friday'])
+  })
+
   it('leaves out noise tags and blank answers', async () => {
     const s = await stub([{ segments: [{ start: 0, end: 1, text: ' [BLANK_AUDIO]' }, { start: 1, end: 2, text: ' (music)' }, { start: 2, end: 3, text: '  ' }, { start: 3, end: 4, text: ' Okay then.' }] }])
     const out = await createTranscriber({ url: async () => s.url })(chunk('me', 0, 5))

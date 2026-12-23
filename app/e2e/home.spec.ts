@@ -208,7 +208,7 @@ test('no meetings yet: plain words, the language it will listen for, and one but
     // the one way to start is where the eye already is, with the spoken language beside it; the toolbar has none until there are meetings
     await expect(empty.getByRole('button')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Start recording', exact: true })).toHaveCount(1)
-    await expect(empty.getByTestId('home-spoken')).toHaveValue('en')
+    await expect(empty.getByTestId('home-spoken')).toHaveValue('multi')
     await page.getByTestId('new-note').click()
     await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
   } finally { await app.close() }

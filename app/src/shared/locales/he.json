@@ -244,7 +244,6 @@
   "Move up": "הזזה למעלה",
   "Move {file} to the Trash?": "להעביר את {file} לפח?",
   "Moved to the Trash": "הועבר לפח",
-  "Multi-language": "רב־לשוני",
   "My notes": "ההערות שלי",
   "Names from your calls": "שמות מהשיחות שלך",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "שמות, מוצרים וראשי תיבות ש־Yogurt צריך לאיית נכון בתמלולים ובהערות.",
@@ -391,7 +390,6 @@
   "So your notes get the meeting's name and who was in it.": "כדי שבהערות יופיעו שם הפגישה ומי השתתף בה.",
   "Some of this meeting couldn't be transcribed.": "לא ניתן היה לתמלל חלק מהפגישה הזו.",
   "Spoken language": "שפת הדיבור",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "בחרו את שפת הפגישות שלכם. האפשרות “רב־לשוני” מזהה איזו שפה מדוברת.",
   "Notes language": "שפת ההערות",
   "The language your notes are written in.": "השפה שבה נכתבות ההערות שלכם.",
   "Same as the meeting": "כמו שפת הפגישה",
@@ -506,7 +504,6 @@
   "Yogurt is recording": "Yogurt מקליט",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt מגדיר את התמלול. זה קורה פעם אחת, ואחר כך הכול רץ ב־Mac שלך.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt מגדיר את התמלול. זה קורה פעם אחת, ואחר כך הכול רץ במחשב שלך.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt מזהה את השפה המדוברת. כדאי לבחור בזה לפגישות שאינן באנגלית.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt צריך Mac עם 8 GB זיכרון לפחות.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt פועל כולו במחשב שלך, והמחשב הזה לא חזק מספיק. צריך לפחות 8 GB זיכרון.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt קורא את השמות ש־Zoom, ‏Meet ו־Teams מציגים, כך שבתמלול כתוב מי דיבר במקום “האחרים”.",
@@ -536,11 +533,6 @@
   "and {count} more": "ועוד {count}",
   "{app} call": "שיחת {app}",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "שפה אחת נתמכת",
-    "two": "{count} שפות נתמכות",
-    "other": "{count} שפות נתמכות"
-  },
   "{count} meetings": {
     "one": "פגישה אחת",
     "two": "{count} פגישות",

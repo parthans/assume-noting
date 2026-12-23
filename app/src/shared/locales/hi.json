@@ -241,7 +241,6 @@
   "Move up": "ऊपर ले जाएँ",
   "Move {file} to the Trash?": "{file} को ट्रैश में डालें?",
   "Moved to the Trash": "ट्रैश में डाला गया",
-  "Multi-language": "बहुभाषी",
   "My notes": "मेरे नोट्स",
   "Names from your calls": "आपकी कॉल्स के नाम",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "नाम, प्रोडक्ट और शॉर्ट फ़ॉर्म जिन्हें Yogurt आपके ट्रांसक्रिप्ट और नोट्स में सही लिखे।",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "ताकि आपके नोट्स में मीटिंग का नाम और उसमें शामिल लोग आएँ।",
   "Some of this meeting couldn't be transcribed.": "इस मीटिंग का कुछ हिस्सा ट्रांसक्राइब नहीं हो सका।",
   "Spoken language": "बोली जाने वाली भाषा",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "अपनी मीटिंग की भाषा चुनें। बहुभाषी चुनने पर जो भाषा बोली जा रही हो, वही पहचानी जाती है।",
   "Notes language": "नोट्स की भाषा",
   "The language your notes are written in.": "वह भाषा जिसमें आपके नोट्स लिखे जाते हैं।",
   "Same as the meeting": "मीटिंग जैसी ही",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "Yogurt रिकॉर्ड कर रहा है",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt ट्रांसक्रिप्शन सेट कर रहा है। यह एक ही बार होता है, फिर सब कुछ आपके Mac पर चलता है।",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt ट्रांसक्रिप्शन सेट कर रहा है। यह एक ही बार होता है, फिर सब कुछ आपके कंप्यूटर पर चलता है।",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt पहचानता है कि कौन-सी भाषा बोली जा रही है। जो मीटिंग अंग्रेज़ी में नहीं हैं, उनके लिए इसे चुनें।",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt के लिए कम से कम 8 GB मेमोरी वाला Mac चाहिए।",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt पूरी तरह आपके कंप्यूटर पर चलता है, और यह कंप्यूटर काफ़ी शक्तिशाली नहीं है। इसके लिए कम से कम 8 GB मेमोरी चाहिए।",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt, Zoom, Meet और Teams में दिखने वाले नाम पढ़ता है, ताकि आपके ट्रांसक्रिप्ट में “बाकी लोग” की जगह बोलने वाले का नाम हो।",
@@ -532,10 +529,6 @@
   "and {count} more": "और {count} लोग",
   "{app} call": "{app} कॉल",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} भाषा समर्थित",
-    "other": "{count} भाषाएँ समर्थित"
-  },
   "{count} meetings": {
     "one": "{count} मीटिंग",
     "other": "{count} मीटिंग्स"

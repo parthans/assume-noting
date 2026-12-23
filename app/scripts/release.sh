@@ -1,5 +1,5 @@
 #!/bin/sh
-# A new Lynote NoteTaker for Mac, Windows and Linux: sh app/scripts/release.sh 0.3.0
+# A new Assume Noting for Mac, Windows and Linux: sh app/scripts/release.sh 0.3.0
 # Sets the version, commits, tags v0.3.0 and pushes. GitHub Actions (.github/workflows/release.yml) builds all three,
 # signs and notarizes the Mac (left out when the repository has no signing secrets), and publishes one release once
 # everything built; the download links and installed copies pick it up from there.
@@ -40,10 +40,10 @@ j.version = process.argv[1]; fs.writeFileSync(p, JSON.stringify(j, null, 2) + "\
 ' "$VERSION"
 
 if [ "$MODE" != --mac-local ]; then
-  git commit -qm "Lynote NoteTaker $VERSION" app/package.json
+  git commit -qm "Assume Noting $VERSION" app/package.json
   git tag "v$VERSION"
   git push -q origin main "v$VERSION"
-  echo "Building Lynote NoteTaker $VERSION: $REPO_URL/actions/workflows/release.yml"
+  echo "Building Assume Noting $VERSION: $REPO_URL/actions/workflows/release.yml"
   if command -v gh >/dev/null; then
     sleep 15
     gh run watch --exit-status "$(gh run list --workflow release.yml --branch "v$VERSION" --limit 1 --json databaseId --jq '.[0].databaseId')" >/dev/null
@@ -57,14 +57,14 @@ trap 'git checkout -q app/package.json' EXIT
 sh app/scripts/release-mac.sh
 D=app/dist
 # only a notarized Developer ID build goes in a release
-xcrun stapler validate "$D/Lynote-NoteTaker-mac-arm64.dmg"
-codesign -dv "$D/mac-arm64/Lynote NoteTaker.app" 2>&1 | grep -q "TeamIdentifier=$TEAM" || { echo "the app isn't signed with the Developer ID" >&2; exit 1; }
+xcrun stapler validate "$D/Assume-Noting-mac-arm64.dmg"
+codesign -dv "$D/mac-arm64/Assume Noting.app" 2>&1 | grep -q "TeamIdentifier=$TEAM" || { echo "the app isn't signed with the Developer ID" >&2; exit 1; }
 trap - EXIT
-git commit -qm "Lynote NoteTaker $VERSION" app/package.json
+git commit -qm "Assume Noting $VERSION" app/package.json
 git push -q origin main
 SHA=$(git rev-parse HEAD)
-gh release create "v$VERSION" --draft --target "$SHA" --title "Lynote NoteTaker $VERSION" --generate-notes \
-  "$D/Lynote-NoteTaker-mac-arm64.dmg" "$D/Lynote-NoteTaker-mac-arm64.dmg.blockmap" "$D/Lynote-NoteTaker-mac-arm64.zip" "$D/Lynote-NoteTaker-mac-arm64.zip.blockmap" "$D/latest-mac.yml"
+gh release create "v$VERSION" --draft --target "$SHA" --title "Assume Noting $VERSION" --generate-notes \
+  "$D/Assume-Noting-mac-arm64.dmg" "$D/Assume-Noting-mac-arm64.dmg.blockmap" "$D/Assume-Noting-mac-arm64.zip" "$D/Assume-Noting-mac-arm64.zip.blockmap" "$D/latest-mac.yml"
 gh workflow run release.yml --ref main -f draft="v$VERSION"
 echo "Building Windows and Linux for the draft: $REPO_URL/actions/workflows/release.yml"
 sleep 15

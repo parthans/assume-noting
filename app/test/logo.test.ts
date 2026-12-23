@@ -21,10 +21,10 @@ describe('logo', () => {
   it('matches build/logo.svg', () => {
     expect(paths(svg('logo.svg'))).toEqual([MARK])
   })
-  it("build/icon.svg has the same five bars and two lines on the violet-to-blue square, with the Mac's room around it", () => {
+  it("build/icon.svg has the same five bars and two lines on the green square, with the Mac's room around it", () => {
     const icon = svg('icon.svg')
-    expect(icon).toContain('stop-color="#AE7BFF"')
-    expect(icon).toContain('stop-color="#5785FA"')
+    expect(icon).toContain('stop-color="#244D3C"')
+    expect(icon).toContain('stop-color="#0D1F17"')
     expect(icon.match(/<rect x=/g)).toHaveLength(7)
     // 100 of 1024 left on every side, as upstream's icon had
     expect(icon).toContain('viewBox="0 0 256 256"')
@@ -32,7 +32,7 @@ describe('logo', () => {
   })
   it('build/wordmark.svg is the icon with the name beside it, as text', () => {
     const wordmark = svg('wordmark.svg')
-    expect(wordmark).toContain('>Lynote <tspan')
-    expect(wordmark).toContain('NoteTaker</tspan>')
+    expect(wordmark).toContain('>Assume <tspan')
+    expect(wordmark).toContain('Noting</tspan>')
   })
 })

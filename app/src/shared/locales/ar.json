@@ -253,7 +253,6 @@
   "Move up": "تحريك لأعلى",
   "Move {file} to the Trash?": "هل تريد نقل {file} إلى سلة المهملات؟",
   "Moved to the Trash": "نُقل إلى سلة المهملات",
-  "Multi-language": "متعدد اللغات",
   "My notes": "ملاحظاتي",
   "Names from your calls": "أسماء من مكالماتك",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "أسماء ومنتجات واختصارات تريد أن يكتبها Yogurt بشكل صحيح في نصوصك وملاحظاتك.",
@@ -400,7 +399,6 @@
   "So your notes get the meeting's name and who was in it.": "لتحمل ملاحظاتك اسم الاجتماع ومن حضره.",
   "Some of this meeting couldn't be transcribed.": "تعذّر نسخ جزء من هذا الاجتماع نصيًا.",
   "Spoken language": "لغة الكلام",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "اختر لغة اجتماعاتك. خيار متعدد اللغات يتعرّف على اللغة التي يُتحدَّث بها.",
   "Notes language": "لغة الملاحظات",
   "The language your notes are written in.": "اللغة التي تُكتب بها ملاحظاتك.",
   "Same as the meeting": "نفس لغة الاجتماع",
@@ -518,7 +516,6 @@
   "Yogurt is recording": "Yogurt يسجّل",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "يجهّز Yogurt النسخ النصي. يحدث هذا مرة واحدة، ثم يعمل كل شيء على الـMac.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "يجهّز Yogurt النسخ النصي. يحدث هذا مرة واحدة، ثم يعمل كل شيء على الكمبيوتر.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "يتعرّف Yogurt على اللغة المنطوقة. اختره للاجتماعات التي ليست بالإنجليزية.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "يحتاج Yogurt إلى Mac بذاكرة 8 GB على الأقل.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "يعمل Yogurt بالكامل على جهاز الكمبيوتر الخاص بك، وهذا الجهاز ليس قويًا بما يكفي. يحتاج إلى ذاكرة 8 GB على الأقل.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "يقرأ Yogurt الأسماء التي يعرضها Zoom وMeet وTeams، ليذكر النص من تحدّث بدلًا من «الآخرون».",
@@ -552,14 +549,6 @@
   },
   "{app} call": "مكالمة {app}",
   "{a}, {b}": "{a}، {b}",
-  "{count} languages supported": {
-    "zero": "لا لغات مدعومة",
-    "one": "لغة واحدة مدعومة",
-    "two": "لغتان مدعومتان",
-    "few": "{count} لغات مدعومة",
-    "many": "{count} لغة مدعومة",
-    "other": "{count} لغة مدعومة"
-  },
   "{count} meetings": {
     "zero": "لا اجتماعات",
     "one": "اجتماع واحد",

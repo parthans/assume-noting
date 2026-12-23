@@ -1,5 +1,5 @@
 #!/bin/sh
-# Signed (+ notarized) Mac installer to share: app/dist/Lynote-NoteTaker-mac-arm64.dmg
+# Signed (+ notarized) Mac installer to share: app/dist/Assume-Noting-mac-arm64.dmg
 # Needs your Developer ID certificate in the keychain, named in YOGURT_SIGN_ID ("Name (TEAMID)"), and, to notarize,
 # a notarytool profile:
 #   xcrun notarytool store-credentials yogurt-notary --apple-id <Apple ID> --team-id <TEAMID>
@@ -19,7 +19,7 @@ fi
 [ "$LOCAL" = 1 ] || [ -n "$TEAM" ] || { echo 'YOGURT_SIGN_ID has no team id in brackets: set YOGURT_TEAM_ID' >&2; exit 1; }
 cd "$(dirname "$0")/.."
 PROFILE="${YOGURT_NOTARY_PROFILE:-yogurt-notary}"
-APP="dist/mac-arm64/Lynote NoteTaker.app"
+APP="dist/mac-arm64/Assume Noting.app"
 set --
 if [ "$LOCAL" = 1 ]; then
   # Pin the exact certificate; never silently fall back to ad-hoc or a different signer.
@@ -74,12 +74,12 @@ codesign -d --entitlements - "$APP/Contents/Resources/bin/yogurt-audio" 2>/dev/n
 if [ "${YOGURT_FUSES:-1}" != 0 ]; then
   pnpm exec electron-fuses read --app "$APP" | grep -q "RunAsNode is Disabled" || { echo "Electron's fuses aren't set" >&2; exit 1; }
 fi
-DMG=dist/Lynote-NoteTaker-mac-arm64.dmg
+DMG=dist/Assume-Noting-mac-arm64.dmg
 # electron-builder signed the disk image too (dmg.sign); signing it again here would change it after latest-mac.yml
 verify_identity "$DMG"
 if [ "$LOCAL" = 1 ]; then
   [ ! -e "$APP/Contents/Resources/app-update.yml" ] || { echo 'Local builds must not have a release feed' >&2; exit 1; }
-  [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = ai.lynote.notetaker ] || exit 1
+  [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = com.parthans.assume-noting ] || exit 1
 
 fi
 if [ "${YOGURT_NOTARIZE:-1}" = 0 ]; then

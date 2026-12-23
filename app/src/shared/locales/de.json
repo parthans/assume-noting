@@ -241,7 +241,6 @@
   "Move up": "Nach oben verschieben",
   "Move {file} to the Trash?": "{file} in den Papierkorb legen?",
   "Moved to the Trash": "In den Papierkorb gelegt",
-  "Multi-language": "Mehrsprachig",
   "My notes": "Meine Notizen",
   "Names from your calls": "Namen aus deinen Anrufen",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Namen, Produkte und Abkürzungen, die Yogurt in deinen Transkripten und Notizen richtig schreiben soll.",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "Damit deine Notizen den Namen des Meetings und die Teilnehmenden bekommen.",
   "Some of this meeting couldn't be transcribed.": "Ein Teil dieses Meetings ließ sich nicht transkribieren.",
   "Spoken language": "Gesprochene Sprache",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Wähle die Sprache deiner Meetings. Mehrsprachig erkennt, welche Sprache gesprochen wird.",
   "Notes language": "Sprache der Notizen",
   "The language your notes are written in.": "Die Sprache, in der deine Notizen geschrieben werden.",
   "Same as the meeting": "Wie im Meeting",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "Yogurt nimmt auf",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt richtet die Transkription ein. Das passiert einmal, danach läuft alles auf deinem Mac.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt richtet die Transkription ein. Das passiert einmal, danach läuft alles auf deinem Computer.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt erkennt, welche Sprache gesprochen wird. Wähle das für Meetings, die nicht auf Englisch sind.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt braucht einen Mac mit mindestens 8 GB Arbeitsspeicher.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt läuft komplett auf deinem Computer, und dieser ist nicht leistungsstark genug. Er braucht mindestens 8 GB Arbeitsspeicher.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt liest die Namen, die Zoom, Meet und Teams anzeigen, damit im Transkript steht, wer gesprochen hat, statt „Andere“.",
@@ -532,10 +529,6 @@
   "and {count} more": "und {count} weitere",
   "{app} call": "{app}-Anruf",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} Sprache unterstützt",
-    "other": "{count} Sprachen unterstützt"
-  },
   "{count} meetings": {
     "one": "1 Meeting",
     "other": "{count} Meetings"

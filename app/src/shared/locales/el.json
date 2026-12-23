@@ -241,7 +241,6 @@
   "Move up": "Μετακίνηση πάνω",
   "Move {file} to the Trash?": "Μετακίνηση του {file} στον Κάδο;",
   "Moved to the Trash": "Μεταφέρθηκε στον Κάδο",
-  "Multi-language": "Πολύγλωσσο",
   "My notes": "Οι σημειώσεις μου",
   "Names from your calls": "Ονόματα από τις κλήσεις σας",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Ονόματα, προϊόντα και ακρωνύμια που θέλετε να γράφει σωστά το Yogurt στις απομαγνητοφωνήσεις και τις σημειώσεις σας.",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "Ώστε οι σημειώσεις σας να έχουν το όνομα της σύσκεψης και ποιοι συμμετείχαν.",
   "Some of this meeting couldn't be transcribed.": "Μέρος αυτής της σύσκεψης δεν απομαγνητοφωνήθηκε.",
   "Spoken language": "Ομιλούμενη γλώσσα",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Επιλέξτε τη γλώσσα των συσκέψεών σας. Το Πολύγλωσσο αναγνωρίζει ποια γλώσσα ομιλείται.",
   "Notes language": "Γλώσσα σημειώσεων",
   "The language your notes are written in.": "Η γλώσσα στην οποία γράφονται οι σημειώσεις σας.",
   "Same as the meeting": "Ίδια με της σύσκεψης",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "Το Yogurt ηχογραφεί",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Το Yogurt ρυθμίζει την απομαγνητοφώνηση. Γίνεται μία φορά, μετά όλα τρέχουν στο Mac σας.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Το Yogurt ρυθμίζει την απομαγνητοφώνηση. Γίνεται μία φορά, μετά όλα τρέχουν στον υπολογιστή σας.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Το Yogurt αναγνωρίζει τη γλώσσα που μιλιέται. Επιλέξτε το για συσκέψεις που δεν είναι στα αγγλικά.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Το Yogurt χρειάζεται Mac με τουλάχιστον 8 GB μνήμης.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Το Yogurt τρέχει εξ ολοκλήρου στον υπολογιστή σας, και αυτός δεν είναι αρκετά ισχυρός. Χρειάζεται τουλάχιστον 8 GB μνήμης.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Το Yogurt διαβάζει τα ονόματα που δείχνουν το Zoom, το Meet και το Teams, ώστε η απομαγνητοφώνηση να λέει ποιος μίλησε αντί για Οι άλλοι.",
@@ -532,10 +529,6 @@
   "and {count} more": "και {count} ακόμη",
   "{app} call": "Κλήση {app}",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "Υποστηρίζεται {count} γλώσσα",
-    "other": "Υποστηρίζονται {count} γλώσσες"
-  },
   "{count} meetings": {
     "one": "{count} σύσκεψη",
     "other": "{count} συσκέψεις"

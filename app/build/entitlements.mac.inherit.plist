@@ -4,5 +4,7 @@
 <dict>
   <!-- Electron's own helpers (pages, GPU, the notes engine's utility process) run V8 -->
   <key>com.apple.security.cs.allow-jit</key><true/>
+  <!-- signed ad hoc on this Mac: Electron has no matching team id -->
+  <key>com.apple.security.cs.disable-library-validation</key><true/>
 </dict>
 </plist>

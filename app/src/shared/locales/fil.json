@@ -241,7 +241,6 @@
   "Move up": "Ilipat pataas",
   "Move {file} to the Trash?": "Ilipat ang {file} sa Trash?",
   "Moved to the Trash": "Inilipat sa Trash",
-  "Multi-language": "Maraming wika",
   "My notes": "Mga note ko",
   "Names from your calls": "Mga pangalan mula sa mga tawag mo",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Mga pangalan, produkto at acronym na gusto mong maisulat nang tama ng Yogurt sa mga transcript at note mo.",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "Para makuha ng mga note mo ang pangalan ng meeting at kung sino ang dumalo.",
   "Some of this meeting couldn't be transcribed.": "Hindi na-transcribe ang bahagi ng meeting na ito.",
   "Spoken language": "Wikang sinasalita",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Piliin ang wika ng iyong mga meeting. Sa Maraming wika, pinakikinggan kung anong wika ang sinasalita.",
   "Notes language": "Wika ng mga tala",
   "The language your notes are written in.": "Ang wikang ginagamit sa pagsulat ng iyong mga tala.",
   "Same as the meeting": "Kapareho ng meeting",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "Nagre-record ang Yogurt",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Sine-set up ng Yogurt ang transcription. Isang beses lang ito, tapos sa Mac mo na tatakbo ang lahat.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Sine-set up ng Yogurt ang transcription. Isang beses lang ito, tapos sa computer mo na tatakbo ang lahat.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Pinapakinggan ng Yogurt kung anong wika ang sinasalita. Piliin ito para sa mga meeting na hindi English.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Kailangan ng Yogurt ng Mac na may hindi bababa sa 8 GB na memory.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Tumatakbo nang buo ang Yogurt sa iyong computer, at hindi sapat ang lakas ng isang ito. Kailangan nito ng hindi bababa sa 8 GB na memory.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Binabasa ng Yogurt ang mga pangalang ipinapakita ng Zoom, Meet at Teams, para makita sa transcript kung sino ang nagsalita sa halip na Iba.",
@@ -532,10 +529,6 @@
   "and {count} more": "at {count} pa",
   "{app} call": "Tawag sa {app}",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} wikang suportado",
-    "other": "{count} na wikang suportado"
-  },
   "{count} meetings": {
     "one": "{count} meeting",
     "other": "{count} na meeting"

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import electron from 'electron'
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..')
-const profile = process.env.YOGURT_USER_DATA ?? join(tmpdir(), 'lynote-notetaker-demo')
+const profile = process.env.YOGURT_USER_DATA ?? join(tmpdir(), 'assume-noting-demo')
 console.log(`Demo mode. Its meetings are kept in ${profile}`)
 const child = spawn(electron, [join(app, 'out/main/index.js')], { stdio: 'inherit', env: { ...process.env, YOGURT_FAKE: '1', YOGURT_USER_DATA: profile } })
 child.on('exit', (code) => process.exit(code ?? 0))

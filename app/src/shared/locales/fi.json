@@ -241,7 +241,6 @@
   "Move up": "Siirrä ylös",
   "Move {file} to the Trash?": "Siirretäänkö {file} roskakoriin?",
   "Moved to the Trash": "Siirretty roskakoriin",
-  "Multi-language": "Monikielinen",
   "My notes": "Omat muistiinpanot",
   "Names from your calls": "Nimet puheluistasi",
   "Names, products, and acronyms you want Yogurt to spell right in your transcripts and notes.": "Nimet, tuotteet ja lyhenteet, jotka haluat Yogurtin kirjoittavan oikein litterointeihin ja muistiinpanoihin.",
@@ -388,7 +387,6 @@
   "So your notes get the meeting's name and who was in it.": "Jotta muistiinpanoissasi on kokouksen nimi ja osallistujat.",
   "Some of this meeting couldn't be transcribed.": "Osaa tästä kokouksesta ei voitu litteroida.",
   "Spoken language": "Puhuttu kieli",
-  "Pick the language of your meetings. Multi-language listens for whichever is spoken.": "Valitse kokoustesi kieli. Monikielinen tunnistaa, mitä kieltä puhutaan.",
   "Notes language": "Muistiinpanojen kieli",
   "The language your notes are written in.": "Kieli, jolla muistiinpanosi kirjoitetaan.",
   "Same as the meeting": "Sama kuin kokouksessa",
@@ -502,7 +500,6 @@
   "Yogurt is recording": "Yogurt tallentaa",
   "Yogurt is setting up transcription. This happens once, then it all runs on your Mac.": "Yogurt ottaa litteroinnin käyttöön. Tämä tehdään kerran, sitten kaikki toimii Macillasi.",
   "Yogurt is setting up transcription. This happens once, then it all runs on your computer.": "Yogurt ottaa litteroinnin käyttöön. Tämä tehdään kerran, sitten kaikki toimii tietokoneellasi.",
-  "Yogurt listens for the language being spoken. Pick it for meetings that are not in English.": "Yogurt kuuntelee, mitä kieltä puhutaan. Valitse tämä kokouksiin, jotka eivät ole englanniksi.",
   "Yogurt needs a Mac with at least 8 GB of memory.": "Yogurt tarvitsee Macin, jossa on vähintään 8 Gt muistia.",
   "Yogurt runs entirely on your computer, and this one isn't strong enough. It needs at least 8 GB of memory.": "Yogurt toimii kokonaan tietokoneellasi, eikä tämä kone ole tarpeeksi tehokas. Se tarvitsee vähintään 8 Gt muistia.",
   "Yogurt reads the names Zoom, Meet and Teams show, so your transcript says who spoke instead of Them.": "Yogurt lukee Zoomin, Meetin ja Teamsin näyttämät nimet, joten litteroinnissa näkyy puhuja eikä Muut.",
@@ -535,10 +532,6 @@
   },
   "{app} call": "{app}-puhelu",
   "{a}, {b}": "{a}, {b}",
-  "{count} languages supported": {
-    "one": "{count} tuettu kieli",
-    "other": "{count} tuettua kieltä"
-  },
   "{count} meetings": {
     "one": "{count} kokous",
     "other": "{count} kokousta"

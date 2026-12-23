@@ -35,6 +35,7 @@ it('uses the bundle and signing requirement, excluding the install path', () => 
   expect(notificationIdentity(`Executable=/somewhere/Yogurt.app\n${local}\n`)).toBe(local)
   expect(notificationIdentity('code object is not signed at all')).toBeNull()
   expect(notificationIdentity('designated => identifier "so.yogurt.app"')).toBeNull()
+  expect(notificationIdentity('# designated => cdhash H"4e7e"\n')).toBe('designated => cdhash H"4e7e"')
 })
 
 it('ignores a migrated legacy flag and records only a confirmed post for this identity', async () => {

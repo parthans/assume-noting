@@ -12,7 +12,7 @@ describe('userDataDir', () => {
     expect(userDataDir()).toBe('/tmp/profile')
   })
   it("is a folder named after the app in app data otherwise, apart from Yogurt's own", () => {
-    expect(userDataDir()).toBe(join('/fake/appData', 'Lynote NoteTaker'))
+    expect(userDataDir()).toBe(join('/fake/appData', 'Assume Noting'))
   })
 })
 

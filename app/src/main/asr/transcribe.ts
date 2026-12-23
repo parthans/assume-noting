@@ -55,6 +55,9 @@ type Opts = {
   prompt?: () => string
   /** the language to tell whisper on every chunk (English only), read each time so a change counts from the next one; none: detect */
   language?: () => string | undefined
+  /** detect afresh on every chunk among these (whisper codes) and never lock: people who switch language as they talk.
+   *  A chunk heard in any other language is read again in the first. */
+  among?: () => readonly string[] | undefined
 }
 
 /** a chunk takes well under its own length to transcribe: 4 times that (at least 30 s) means the server hung */
@@ -63,6 +66,28 @@ export const requestTimeoutMs = (samples: number): number => Math.max(30_000, Ma
 const MIN_LOCK_PROB = 0.8
 const MIN_CLEAR_MS = 300
 const MIN_LOCK_TOKENS = 2
+
+/** fewer letters a second than this is slower than people talk: whisper stopped where the language changed and left the rest out */
+const FEW_LETTERS_PER_S = 9
+const MIN_SPLIT_MS = 4000
+const MIN_PAUSE_WINS = 3
+const MAX_CUTS = 2
+const letters = (text: string): number => (text.match(/[\p{L}\p{M}\p{N}]/gu) ?? []).length
+
+/** the middle of a chunk's longest pause (300 ms or more, a second in from both ends), as a sample index; none: undefined */
+export function longestPause(samples: Float32Array): number | undefined {
+  const win = 1600
+  const rms: number[] = []
+  for (let i = 0; i + win <= samples.length; i += win) { let s = 0; for (let k = i; k < i + win; k++) s += samples[k] ** 2; rms.push(Math.sqrt(s / win)) }
+  const quiet = ([...rms].sort((a, b) => a - b)[Math.floor(rms.length * 0.8)] ?? 0) * 0.12
+  let best = 0, at: number | undefined, from = -1
+  for (let i = 10; i < rms.length - 10; i++) {
+    if (rms[i] >= quiet) { from = -1; continue }
+    if (from < 0) from = i
+    if (i + 1 - from > best) { best = i + 1 - from; at = Math.floor((from + i + 1) / 2) * win }
+  }
+  return best >= MIN_PAUSE_WINS ? at : undefined
+}
 
 /**
  * Sends chunks to whisper-server's /inference. Auto-detecting the language on every short chunk flips on short sentences,
@@ -85,6 +110,8 @@ export function createTranscriber(o: Opts): Transcribe {
       form.set('language', language)
       form.set('temperature', '0.0')
       form.set('no_timestamps', 'false')
+      // long lines are wrapped at 60 characters: between words, or Hindi and Marathi words come back cut in two
+      form.set('split_on_word', 'true')
       // a partial is read once, greedily: a few times faster than the server's beam search, good enough for a first look
       if (partial) { form.set('beam_size', '1'); form.set('best_of', '1') }
       // a language guess nobody reads costs a second pass of the encoder, about a third of the request
@@ -122,6 +149,28 @@ export function createTranscriber(o: Opts): Transcribe {
       const r = await call(c, forced, !!opt?.partial, false)
       if (!opt?.partial && r.text.trim() && !isGarbled(r.text)) o.onLanguage?.(c.track, languageName(forced), r.text.length, true)
       return r.lines
+    }
+    const among = o.among?.()
+    if (among?.length) {
+      const read = async (x: Chunk) => {
+        const r = await call(x, 'auto', !!opt?.partial, true)
+        if (!r.text.trim() || r.language === 'auto' || among.some((l) => l === r.language || languageName(l) === r.language)) return r
+        return { ...(await call(x, among[0], !!opt?.partial, false)), language: languageName(among[0]) }
+      }
+      // the language changed inside a chunk and only one of the two was written down: each side of the longest pause by itself,
+      // and a side that still comes back thin is cut once more (two changes in one chunk)
+      const readThin = async (x: Chunk, cuts: number): Promise<Array<Awaited<ReturnType<typeof read>>>> => {
+        const whole = await read(x)
+        const ms = x.samples.length / 16
+        if (!cuts || ms < MIN_SPLIT_MS || letters(whole.text) >= (ms / 1000) * FEW_LETTERS_PER_S) return [whole]
+        const cut = longestPause(x.samples)
+        if (!cut) return [whole]
+        const halves = [...await readThin({ ...x, samples: x.samples.slice(0, cut) }, cuts - 1), ...await readThin({ ...x, startMs: x.startMs + cut / 16, samples: x.samples.slice(cut) }, cuts - 1)]
+        return letters(halves.map((h) => h.text).join('')) > letters(whole.text) * 1.1 ? halves : [whole]
+      }
+      const parts = opt?.partial ? [await read(c)] : await readThin(c, MAX_CUTS)
+      if (!opt?.partial) for (const r of parts) if (r.language !== 'auto' && r.text.trim() && !isGarbled(r.text)) o.onLanguage?.(c.track, r.language, r.text.length, true)
+      return parts.flatMap((r) => r.lines)
     }
     const had = locked[c.track]
     // a partial neither locks the language nor counts towards it: the finished line does
