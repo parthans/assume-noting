@@ -23,8 +23,8 @@ describe('logo', () => {
   })
   it("build/icon.svg has the same five bars and two lines on the green square, with the Mac's room around it", () => {
     const icon = svg('icon.svg')
-    expect(icon).toContain('stop-color="#244D3C"')
-    expect(icon).toContain('stop-color="#0D1F17"')
+    expect(icon).toContain('stop-color="#A8492A"')
+    expect(icon).toContain('stop-color="#201A17"')
     expect(icon.match(/<rect x=/g)).toHaveLength(7)
     // 100 of 1024 left on every side, as upstream's icon had
     expect(icon).toContain('viewBox="0 0 256 256"')

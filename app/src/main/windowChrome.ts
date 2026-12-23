@@ -14,7 +14,7 @@ export const titleBarOverlay = (dark: boolean) =>
 export function windowChrome(os: string, dark: boolean): BrowserWindowConstructorOptions {
   if (os === 'darwin') {
     // Match the theme until first paint, then restore the native glass behind the chrome.
-    return { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 20 }, backgroundColor: dark ? '#0D1F17' : '#FFFDF7', vibrancy: 'under-window', visualEffectState: 'active' }
+    return { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 20 }, backgroundColor: dark ? '#201A17' : '#FFFCF9', vibrancy: 'under-window', visualEffectState: 'active' }
   }
   const overlay = titleBarOverlay(dark)
   return { titleBarStyle: 'hidden', titleBarOverlay: overlay, autoHideMenuBar: true, backgroundColor: overlay.color }

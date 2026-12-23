@@ -2,8 +2,8 @@ import { expect, it } from 'vitest'
 import { titleBarOverlay, windowChrome } from '../src/main/windowChrome'
 
 it('a Mac keeps its inset traffic lights and native glass, exactly as before', () => {
-  expect(windowChrome('darwin', false)).toEqual({ titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 20 }, backgroundColor: '#FFFDF7', vibrancy: 'under-window', visualEffectState: 'active' })
-  expect(windowChrome('darwin', true)).toMatchObject({ backgroundColor: '#0D1F17' })
+  expect(windowChrome('darwin', false)).toEqual({ titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 20 }, backgroundColor: '#FFFCF9', vibrancy: 'under-window', visualEffectState: 'active' })
+  expect(windowChrome('darwin', true)).toMatchObject({ backgroundColor: '#201A17' })
 })
 
 it('Windows and Linux: no title or menu bar; the system draws its window buttons over the top right, in the sidebar colours', () => {
