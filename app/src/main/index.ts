@@ -78,6 +78,7 @@ import { hookMcp } from './mcp'
 import { startedHidden } from './mcp/paths'
 import { AUDIO_SCHEME, audioExts, createAudioHandler, trackFile, type AudioExt } from './audio'
 import { finishQuit, hookUpdates, isPreviewBuild, updatesOn } from './updates'
+import { createVoiceModels } from './voiceModels'
 import { offerInstallerEject } from './installer'
 import type { NoteSaveResult, StartResult } from '../shared/types'
 
@@ -483,6 +484,16 @@ app.whenReady().then(() => {
   setup.onState((st) => win?.webContents.send('setup:state', st))
   ipcMain.handle('setup:state', () => setup.state)
   ipcMain.handle('setup:retry', () => setup.retry())
+  const voiceModels = createVoiceModels({
+    dir: join(userDataDir(), 'models', 'asr'),
+    ...(isFake() ? { deps: fakeDownloadDeps({ stepMs: Number(process.env.YOGURT_FAKE_STEP_MS ?? 5) }), sha256Override: 'FAKE' } : {}),
+    onChange: () => { for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('voice-models:change') },
+  })
+  ipcMain.handle('voice-models:list', () => voiceModels.list())
+  // not awaited: the screen follows it through voice-models:change
+  ipcMain.handle('voice-models:download', (_e, id: unknown) => { void voiceModels.download(id) })
+  ipcMain.handle('voice-models:cancel', (_e, id: unknown) => voiceModels.cancel(id))
+  ipcMain.handle('voice-models:remove', (_e, id: unknown) => voiceModels.remove(id))
   const store = openStore(join(userDataDir(), 'yogurt.db'))
   storeRef = store
   store.markInterrupted()

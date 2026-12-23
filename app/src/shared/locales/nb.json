@@ -647,5 +647,12 @@
   "Who will do what goes at the top of the summary.": "Hvem som gjør hva, står øverst i sammendraget.",
   "Extra instructions": "Ekstra instruksjoner",
   "Anything else you want in every summary, in your own words.": "Alt annet du vil ha med i hvert sammendrag, med dine egne ord.",
-  "Like: keep it under ten bullets": "For eksempel: høyst ti punkter"
+  "Like: keep it under ten bullets": "For eksempel: høyst ti punkter",
+  "Voice models": "Talemodeller",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Ekstra modeller for hindi og marathi. Hver lastes ned én gang og kjører deretter på denne datamaskinen.",
+  "Standard model, for every other language": "Standardmodell for alle andre språk",
+  "Download": "Last ned",
+  "Downloading {percent}": "Laster ned {percent}",
+  "Installed": "Installert",
+  "Download failed. Try again.": "Nedlastingen mislyktes. Prøv igjen."
 }

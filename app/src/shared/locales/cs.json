@@ -671,5 +671,12 @@
   "Who will do what goes at the top of the summary.": "Kdo co udělá, bude v souhrnu úplně nahoře.",
   "Extra instructions": "Další pokyny",
   "Anything else you want in every summary, in your own words.": "Cokoli dalšího chcete mít v každém souhrnu, vlastními slovy.",
-  "Like: keep it under ten bullets": "Třeba: nejvýše deset odrážek"
+  "Like: keep it under ten bullets": "Třeba: nejvýše deset odrážek",
+  "Voice models": "Hlasové modely",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Doplňkové modely pro hindštinu a maráthštinu. Každý se stáhne jednou a pak běží v tomto počítači.",
+  "Standard model, for every other language": "Standardní model pro všechny ostatní jazyky",
+  "Download": "Stáhnout",
+  "Downloading {percent}": "Stahování {percent}",
+  "Installed": "Nainstalováno",
+  "Download failed. Try again.": "Stažení se nezdařilo. Zkuste to znovu."
 }

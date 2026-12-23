@@ -647,5 +647,12 @@
   "Who will do what goes at the top of the summary.": "Nasa itaas ng buod kung sino ang gagawa ng ano.",
   "Extra instructions": "Dagdag na tagubilin",
   "Anything else you want in every summary, in your own words.": "Anumang iba pang gusto mo sa bawat buod, sa sarili mong salita.",
-  "Like: keep it under ten bullets": "Halimbawa: hindi hihigit sa sampung punto"
+  "Like: keep it under ten bullets": "Halimbawa: hindi hihigit sa sampung punto",
+  "Voice models": "Mga modelo ng boses",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Dagdag na mga modelo para sa Hindi at Marathi. Isang beses lang idina-download ang bawat isa, at tumatakbo na sa computer na ito.",
+  "Standard model, for every other language": "Karaniwang modelo, para sa lahat ng ibang wika",
+  "Download": "I-download",
+  "Downloading {percent}": "Dina-download {percent}",
+  "Installed": "Naka-install",
+  "Download failed. Try again.": "Nabigo ang pag-download. Subukan ulit."
 }

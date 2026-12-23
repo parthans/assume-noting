@@ -611,5 +611,12 @@
   "Who will do what goes at the top of the summary.": "누가 무엇을 할지를 요약 맨 위에 둡니다.",
   "Extra instructions": "추가 지시",
   "Anything else you want in every summary, in your own words.": "모든 요약에 바라는 점을 직접 적어 주세요.",
-  "Like: keep it under ten bullets": "예: 항목은 열 개 이내로"
+  "Like: keep it under ten bullets": "예: 항목은 열 개 이내로",
+  "Voice models": "음성 모델",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "힌디어와 마라티어용 추가 모델입니다. 한 번 내려받으면 이 컴퓨터에서 실행됩니다.",
+  "Standard model, for every other language": "그 밖의 모든 언어를 위한 기본 모델",
+  "Download": "다운로드",
+  "Downloading {percent}": "다운로드 중 {percent}",
+  "Installed": "설치됨",
+  "Download failed. Try again.": "다운로드하지 못했습니다. 다시 시도하세요."
 }

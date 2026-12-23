@@ -647,5 +647,12 @@
   "Who will do what goes at the top of the summary.": "Το ποιος θα κάνει τι μπαίνει στην αρχή της σύνοψης.",
   "Extra instructions": "Πρόσθετες οδηγίες",
   "Anything else you want in every summary, in your own words.": "Ό,τι άλλο θέλετε σε κάθε σύνοψη, με δικά σας λόγια.",
-  "Like: keep it under ten bullets": "Για παράδειγμα: έως δέκα κουκκίδες"
+  "Like: keep it under ten bullets": "Για παράδειγμα: έως δέκα κουκκίδες",
+  "Voice models": "Μοντέλα φωνής",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Επιπλέον μοντέλα για Χίντι και Μαραθικά. Το καθένα κατεβαίνει μία φορά και μετά λειτουργεί σε αυτόν τον υπολογιστή.",
+  "Standard model, for every other language": "Τυπικό μοντέλο, για όλες τις άλλες γλώσσες",
+  "Download": "Λήψη",
+  "Downloading {percent}": "Γίνεται λήψη {percent}",
+  "Installed": "Εγκαταστάθηκε",
+  "Download failed. Try again.": "Η λήψη απέτυχε. Δοκιμάστε ξανά."
 }

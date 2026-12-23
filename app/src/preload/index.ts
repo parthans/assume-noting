@@ -205,6 +205,13 @@ const api: YogurtApi = {
     restart: () => ipcRenderer.invoke('updates:restart'),
     onStatus: (fn) => { const f = (_e: unknown, s: UpdateStatus) => fn(s); ipcRenderer.on('updates:status', f); return () => { ipcRenderer.off('updates:status', f) } },
   },
+  voiceModels: {
+    list: () => ipcRenderer.invoke('voice-models:list'),
+    download: (id) => ipcRenderer.invoke('voice-models:download', id),
+    cancel: (id) => ipcRenderer.invoke('voice-models:cancel', id),
+    remove: (id) => ipcRenderer.invoke('voice-models:remove', id),
+    onChange: (cb) => { const f = () => cb(); ipcRenderer.on('voice-models:change', f); return () => { ipcRenderer.off('voice-models:change', f) } },
+  },
   backup: {
     status: () => ipcRenderer.invoke('backup:status'),
     export: () => ipcRenderer.invoke('backup:export'),

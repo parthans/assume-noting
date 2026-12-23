@@ -659,5 +659,12 @@
   "Who will do what goes at the top of the summary.": "Qui fera quoi figure en haut du résumé.",
   "Extra instructions": "Instructions supplémentaires",
   "Anything else you want in every summary, in your own words.": "Tout ce que vous voulez d’autre dans chaque résumé, avec vos mots.",
-  "Like: keep it under ten bullets": "Par exemple : pas plus de dix points"
+  "Like: keep it under ten bullets": "Par exemple : pas plus de dix points",
+  "Voice models": "Modèles vocaux",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Modèles supplémentaires pour le hindi et le marathi. Chacun se télécharge une fois, puis fonctionne sur cet ordinateur.",
+  "Standard model, for every other language": "Modèle standard, pour toutes les autres langues",
+  "Download": "Télécharger",
+  "Downloading {percent}": "Téléchargement {percent}",
+  "Installed": "Installé",
+  "Download failed. Try again.": "Le téléchargement a échoué. Réessayez."
 }
