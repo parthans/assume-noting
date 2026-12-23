@@ -611,5 +611,12 @@
   "Who will do what goes at the top of the summary.": "ใครจะทำอะไรจะอยู่บนสุดของสรุป",
   "Extra instructions": "คำสั่งเพิ่มเติม",
   "Anything else you want in every summary, in your own words.": "สิ่งอื่นที่อยากให้มีในทุกสรุป เขียนด้วยคำของคุณเอง",
-  "Like: keep it under ten bullets": "เช่น ไม่เกินสิบหัวข้อ"
+  "Like: keep it under ten bullets": "เช่น ไม่เกินสิบหัวข้อ",
+  "Voice models": "โมเดลเสียง",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "โมเดลเสริมสำหรับภาษาฮินดีและมราฐี แต่ละตัวดาวน์โหลดครั้งเดียว แล้วทำงานบนคอมพิวเตอร์เครื่องนี้",
+  "Standard model, for every other language": "โมเดลมาตรฐานสำหรับภาษาอื่นทั้งหมด",
+  "Download": "ดาวน์โหลด",
+  "Downloading {percent}": "กำลังดาวน์โหลด {percent}",
+  "Installed": "ติดตั้งแล้ว",
+  "Download failed. Try again.": "ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง"
 }

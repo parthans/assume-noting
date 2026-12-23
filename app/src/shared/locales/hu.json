@@ -647,5 +647,12 @@
   "Who will do what goes at the top of the summary.": "Az összefoglaló tetejére kerül, hogy ki mit csinál.",
   "Extra instructions": "További utasítások",
   "Anything else you want in every summary, in your own words.": "Bármi más, amit minden összefoglalóban szeretnél, a saját szavaiddal.",
-  "Like: keep it under ten bullets": "Például: legfeljebb tíz pont"
+  "Like: keep it under ten bullets": "Például: legfeljebb tíz pont",
+  "Voice models": "Hangmodellek",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Kiegészítő modellek hindi és maráthi nyelvhez. Mindegyik egyszer töltődik le, utána ezen a számítógépen fut.",
+  "Standard model, for every other language": "Alapmodell minden más nyelvhez",
+  "Download": "Letöltés",
+  "Downloading {percent}": "Letöltés: {percent}",
+  "Installed": "Telepítve",
+  "Download failed. Try again.": "A letöltés nem sikerült. Próbáld újra."
 }

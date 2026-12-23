@@ -647,5 +647,12 @@
   "Who will do what goes at the top of the summary.": "कौन क्या करेगा, यह सारांश में सबसे ऊपर रहेगा।",
   "Extra instructions": "अतिरिक्त निर्देश",
   "Anything else you want in every summary, in your own words.": "हर सारांश में आप और जो चाहते हैं, अपने शब्दों में लिखें।",
-  "Like: keep it under ten bullets": "जैसे: दस बिंदुओं से ज़्यादा नहीं"
+  "Like: keep it under ten bullets": "जैसे: दस बिंदुओं से ज़्यादा नहीं",
+  "Voice models": "वॉइस मॉडल",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "हिन्दी और मराठी के लिए अतिरिक्त मॉडल। हर एक बार डाउनलोड होता है, फिर इसी कंप्यूटर पर चलता है।",
+  "Standard model, for every other language": "बाकी सभी भाषाओं के लिए सामान्य मॉडल",
+  "Download": "डाउनलोड करें",
+  "Downloading {percent}": "डाउनलोड हो रहा है {percent}",
+  "Installed": "इंस्टॉल है",
+  "Download failed. Try again.": "डाउनलोड नहीं हुआ। फिर कोशिश करें।"
 }

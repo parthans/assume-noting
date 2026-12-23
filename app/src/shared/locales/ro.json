@@ -659,5 +659,12 @@
   "Who will do what goes at the top of the summary.": "Cine ce face apare la începutul rezumatului.",
   "Extra instructions": "Instrucțiuni suplimentare",
   "Anything else you want in every summary, in your own words.": "Orice altceva doriți în fiecare rezumat, cu propriile cuvinte.",
-  "Like: keep it under ten bullets": "De exemplu: cel mult zece puncte"
+  "Like: keep it under ten bullets": "De exemplu: cel mult zece puncte",
+  "Voice models": "Modele vocale",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Modele suplimentare pentru hindi și marathi. Fiecare se descarcă o dată, apoi rulează pe acest computer.",
+  "Standard model, for every other language": "Model standard, pentru toate celelalte limbi",
+  "Download": "Descarcă",
+  "Downloading {percent}": "Se descarcă {percent}",
+  "Installed": "Instalat",
+  "Download failed. Try again.": "Descărcarea a eșuat. Încearcă din nou."
 }

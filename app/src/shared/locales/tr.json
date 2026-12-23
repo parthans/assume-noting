@@ -647,5 +647,12 @@
   "Who will do what goes at the top of the summary.": "Kimin ne yapacağı özetin en üstünde yer alır.",
   "Extra instructions": "Ek talimatlar",
   "Anything else you want in every summary, in your own words.": "Her özette olmasını istediğiniz başka şeyler, kendi sözlerinizle.",
-  "Like: keep it under ten bullets": "Örneğin: en fazla on madde"
+  "Like: keep it under ten bullets": "Örneğin: en fazla on madde",
+  "Voice models": "Ses modelleri",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Hintçe ve Marathi için ek modeller. Her biri bir kez indirilir, sonra bu bilgisayarda çalışır.",
+  "Standard model, for every other language": "Diğer tüm diller için standart model",
+  "Download": "İndir",
+  "Downloading {percent}": "İndiriliyor {percent}",
+  "Installed": "Yüklü",
+  "Download failed. Try again.": "İndirme başarısız oldu. Yeniden deneyin."
 }

@@ -611,5 +611,12 @@
   "Who will do what goes at the top of the summary.": "誰が何をするかを要約の一番上に置きます。",
   "Extra instructions": "追加の指示",
   "Anything else you want in every summary, in your own words.": "すべての要約に求めたいことを、自分の言葉で。",
-  "Like: keep it under ten bullets": "例：箇条書きは10個まで"
+  "Like: keep it under ten bullets": "例：箇条書きは10個まで",
+  "Voice models": "音声モデル",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "ヒンディー語とマラーティー語の追加モデルです。一度ダウンロードすれば、このコンピュータ上で動作します。",
+  "Standard model, for every other language": "その他の言語用の標準モデル",
+  "Download": "ダウンロード",
+  "Downloading {percent}": "ダウンロード中 {percent}",
+  "Installed": "インストール済み",
+  "Download failed. Try again.": "ダウンロードできませんでした。もう一度お試しください。"
 }

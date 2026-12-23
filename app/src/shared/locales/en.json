@@ -64,5 +64,14 @@
   "Downloading Yogurt's AI: {progress}": "Downloading Yogurt's AI: {progress}",
   "{done} of {total} GB": "{done} of {total} GB",
   "{progress} · about {minutes} min left": "{progress} · about {minutes} min left",
-  "You can record now. Yogurt writes your notes and answers questions once this finishes.": "You can record now. Yogurt writes your notes and answers questions once this finishes."
+  "You can record now. Yogurt writes your notes and answers questions once this finishes.": "You can record now. Yogurt writes your notes and answers questions once this finishes.",
+  "Voice models": "Voice models",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.",
+  "Standard model, for every other language": "Standard model, for every other language",
+  "Download": "Download",
+  "Downloading {percent}": "Downloading {percent}",
+  "Cancel": "Cancel",
+  "Installed": "Installed",
+  "Remove": "Remove",
+  "Download failed. Try again.": "Download failed. Try again."
 }

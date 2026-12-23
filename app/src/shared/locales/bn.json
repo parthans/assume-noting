@@ -647,5 +647,12 @@
   "Who will do what goes at the top of the summary.": "কে কী করবেন তা সারাংশের শুরুতে থাকবে।",
   "Extra instructions": "বাড়তি নির্দেশনা",
   "Anything else you want in every summary, in your own words.": "প্রতিটি সারাংশে আর যা চান, নিজের ভাষায় লিখুন।",
-  "Like: keep it under ten bullets": "যেমন: দশটি পয়েন্টের মধ্যে রাখুন"
+  "Like: keep it under ten bullets": "যেমন: দশটি পয়েন্টের মধ্যে রাখুন",
+  "Voice models": "ভয়েস মডেল",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "হিন্দি ও মারাঠির জন্য অতিরিক্ত মডেল। প্রতিটি একবার ডাউনলোড হয়, তারপর এই কম্পিউটারে চলে।",
+  "Standard model, for every other language": "অন্য সব ভাষার জন্য সাধারণ মডেল",
+  "Download": "ডাউনলোড",
+  "Downloading {percent}": "ডাউনলোড হচ্ছে {percent}",
+  "Installed": "ইনস্টল করা আছে",
+  "Download failed. Try again.": "ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"
 }

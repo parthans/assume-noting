@@ -154,6 +154,13 @@ export type YogurtApi = {
     restart(): Promise<boolean>
     onStatus(fn: (s: UpdateStatus) => void): () => void
   }
+  voiceModels: {
+    list(): Promise<import('./voiceModels').VoiceModelState[]>
+    download(id: import('./voiceModels').VoiceModelId): Promise<void>
+    cancel(id: import('./voiceModels').VoiceModelId): Promise<void>
+    remove(id: import('./voiceModels').VoiceModelId): Promise<void>
+    onChange(cb: () => void): () => void
+  }
   backup: {
     /** import waits while a meeting records */
     status(): Promise<{ recording: boolean }>

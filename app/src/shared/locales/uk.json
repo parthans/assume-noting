@@ -671,5 +671,12 @@
   "Who will do what goes at the top of the summary.": "Хто що зробить — на початку підсумку.",
   "Extra instructions": "Додаткові вказівки",
   "Anything else you want in every summary, in your own words.": "Що ще ви хочете бачити в кожному підсумку — своїми словами.",
-  "Like: keep it under ten bullets": "Наприклад: не більше десяти пунктів"
+  "Like: keep it under ten bullets": "Наприклад: не більше десяти пунктів",
+  "Voice models": "Голосові моделі",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "Додаткові моделі для гінді та маратхі. Кожна завантажується один раз і далі працює на цьому комп’ютері.",
+  "Standard model, for every other language": "Стандартна модель для всіх інших мов",
+  "Download": "Завантажити",
+  "Downloading {percent}": "Завантаження {percent}",
+  "Installed": "Встановлено",
+  "Download failed. Try again.": "Не вдалося завантажити. Спробуйте ще раз."
 }

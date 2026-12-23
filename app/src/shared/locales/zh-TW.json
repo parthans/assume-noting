@@ -611,5 +611,12 @@
   "Who will do what goes at the top of the summary.": "誰要做什麼，放在摘要最上面。",
   "Extra instructions": "附加要求",
   "Anything else you want in every summary, in your own words.": "希望每份摘要都做到的其他事，用你自己的話寫。",
-  "Like: keep it under ten bullets": "例如：控制在十條以內"
+  "Like: keep it under ten bullets": "例如：控制在十條以內",
+  "Voice models": "語音模型",
+  "Extra models for Hindi and Marathi. Each downloads once, then runs on this computer.": "適用於印地語和馬拉地語的額外模型。每個只需下載一次，之後在本機執行。",
+  "Standard model, for every other language": "其他語言使用的標準模型",
+  "Download": "下載",
+  "Downloading {percent}": "正在下載 {percent}",
+  "Installed": "已安裝",
+  "Download failed. Try again.": "下載失敗，請再試一次。"
 }
