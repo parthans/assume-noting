@@ -389,18 +389,21 @@ function Updates() {
   const said = status?.available ? {
     idle: '', latest: t('Up to date'), checking: t('Checking for updates…'), error: t("Couldn't check for updates."),
     downloading: t('Downloading version {version}…', { version: status.next ?? '' }), ready: t('Yogurt {version} is ready', { version: status.next ?? '' }),
+  }[status.state] : status?.notice ? {
+    idle: status.release ? `Version ${status.release} is out.` : '', latest: t('Up to date'), checking: t('Checking for updates…'), error: t("Couldn't check for updates."), downloading: '', ready: '',
   }[status.state] : ''
+  const listens = status?.available || status?.notice
   return (
     <>
       <h2 className="settings-section-heading">{t('Updates')}</h2>
       <LoadingContent pending={!status} testId="updates-loading"><div data-testid="updates" className="settings-group">
-        {status?.available &&
+        {listens &&
           <div className="settings-row">
             <div className="settings-row-copy">
-              <p className="settings-label">{t('Update Yogurt automatically')}</p>
-              <p className="settings-description">{t('New versions download in the background and install when you quit.')}</p>
+              <p className="settings-label">{status.notice ? 'Tell me about new versions' : t('Update Yogurt automatically')}</p>
+              <p className="settings-description">{status.notice ? 'Checks GitHub a few times a day. You download and install it yourself.' : t('New versions download in the background and install when you quit.')}</p>
             </div>
-            <button data-testid="updates-toggle" role="switch" aria-checked={status.on} aria-label={t('Update Yogurt automatically')} onClick={toggle} className="settings-toggle">
+            <button data-testid="updates-toggle" role="switch" aria-checked={status.on} aria-label={status.notice ? 'Tell me about new versions' : t('Update Yogurt automatically')} onClick={toggle} className="settings-toggle">
               <span className="settings-toggle-knob" />
             </button>
           </div>}
@@ -412,7 +415,9 @@ function Updates() {
           </div>
           {status?.state === 'ready' &&
             <button data-testid="updates-restart" onClick={restart} className="workspace-button settings-action primary">{t('Restart Yogurt')}</button>}
-          {status?.available && status.on && (status.state === 'idle' || status.state === 'latest' || status.state === 'error') &&
+          {status?.release &&
+            <button data-testid="updates-download" onClick={() => void window.yogurt.updates.download()} className="workspace-button settings-action primary">Download</button>}
+          {listens && !status.release && status.on && (status.state === 'idle' || status.state === 'latest' || status.state === 'error') &&
             <button data-testid="updates-check" onClick={() => void window.yogurt.updates.check()} className="workspace-button settings-action">{status.state === 'error' ? t('Try again') : t('Check now')}</button>}
         </div>
       </div></LoadingContent>

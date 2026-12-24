@@ -25,6 +25,9 @@ What this fork changes:
 - Speech models for Hindi with English, and for Marathi, downloadable from Settings.
 - A fix for dropped lines when the language changes in the middle of a stretch of speech.
 - A fix for Mac notification settings not appearing in this build.
+- The transcript is written from the saved audio after the meeting, and can be redone at any time. Words while recording are optional.
+- Auto reads Hindi, English and Marathi from the recording, when both voice models are downloaded.
+- A notice when a newer version is out. The app asks GitHub for the version number; you can switch it off in Settings.
 
 ## Install
 

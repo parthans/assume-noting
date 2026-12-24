@@ -8,6 +8,7 @@ import { appleSpeechAvailable, installSpeechLocale, readSpeechLocales, speechDis
 import { whisperLanguage, type Spoken } from '../../shared/spoken'
 import { createWhisperServer, recoverer, vadModelPath, whisperServerPath, type WhisperServer } from './server'
 import { autoLanguages } from './languageModel'
+import { guessLanguage, threeWay, threeWayModels } from './threeWay'
 import { createTranscriber, type Line, type Transcribe } from './transcribe'
 import { decodeTrack, feedPipeline } from './fromAudio'
 import type { Track } from '../capture'
@@ -152,6 +153,11 @@ function armServerIdle() {
 /** The note about "no speech model" waits a moment so the widget, which opens on the same meeting start, is there to show it */
 const NO_MODEL_NOTE_DELAY_MS = 400
 
+/** reading a saved recording: nobody is waiting on a single chunk, and a slow model on a busy Mac must not lose speech */
+const REREAD_TIMEOUT_MS = 10 * 60_000
+/** the extra servers a three-language reading runs, so quitting takes them too */
+const running = new Set<WhisperServer>()
+
 export function hookTranscription(p: {
   store: Pick<Store, 'addSegments' | 'updateMeeting'> & Partial<Pick<Store, 'segments' | 'hideSegments' | 'meeting' | 'deleteSegments'>>
   /** the speech model, once setup has it */
@@ -210,6 +216,7 @@ export function hookTranscription(p: {
     if (!model && !p.transcriber && !isFake()) { p.warn('no-speech-model'); return 'no-model' }
     const say = (share: number | null) => { if (share === null) progress.delete(id); else progress.set(id, share); p.onProgress?.(id, share) }
     say(0)
+    const extra: WhisperServer[] = []
     try {
       const tracks: Partial<Record<Track, Int16Array>> = {}
       for (const t of ['me', 'them'] as const) if (files[t]) tracks[t] = await (p.decode ?? decodeTrack)(files[t]!)
@@ -222,10 +229,23 @@ export function hookTranscription(p: {
       if (p.transcriber) { const f = p.transcriber; transcribe = async (c, o) => f(c, hear, o) }
       else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow()))
       else {
-        const run = createTranscriber({ url: async () => { await clearOfLive(); return serverFor(model!, p.pidFile, p.server).url() },
+        const run = createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, url: async () => { await clearOfLive(); return serverFor(model!, p.pidFile, p.server).url() },
           onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf, language: () => whisperLanguage(spokenNow()), among: () => autoLanguages(model, spokenNow()) })
         // a meeting that started meanwhile may have taken the server for its own model: once more when it is over
-        transcribe = async (c, o) => { try { return await run(c, o) } catch { await clearOfLive(); return run(c, o) } }
+        const main: Transcribe = async (c, o) => { try { return await run(c, o) } catch { await clearOfLive(); return run(c, o) } }
+        transcribe = main
+        const three = threeWayModels(model, spokenNow())
+        if (three) {
+          // two more servers for as long as this recording is read, then gone
+          const [guess, marathi] = [three.guess, three.marathi].map((m) => {
+            const srv = p.server ? p.server(m) : createWhisperServer({ binary: whisperServerPath(), model: m, vadModel: vadModelPath(), pidFile: p.pidFile && `${p.pidFile}.${extra.length}` })
+            extra.push(srv); running.add(srv)
+            return srv
+          }) as [WhisperServer, WhisperServer]
+          transcribe = threeWay({ guess: async (c) => guessLanguage(await guess.url(), c), hindi: main,
+            marathi: createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, url: () => marathi.url(), recover: recoverer(marathi), language: () => 'mr',
+              onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf }) })
+        }
       }
       let broke = false
       const found: Omit<Segment, 'id'>[] = []
@@ -259,7 +279,9 @@ export function hookTranscription(p: {
       if (best) p.store.updateMeeting(id, { language: best })
       p.refresh?.(id)
       return 'done'
-    } finally { say(null) }
+    } finally {
+      for (const srv of extra) void srv.stop().finally(() => running.delete(srv)).catch((e) => console.error('stopping whisper-server failed', e))
+      say(null) }
   }
   fromAudio = (id) => {
     const run = line.then(() => readRecording(id))
@@ -404,4 +426,4 @@ export async function settleTranscription(capMs = 20_000): Promise<void> {
 }
 
 /** Quitting: whisper-server goes with the app */
-export function stopTranscriptionServer() { clearTimeout(idleTimer); server?.kill(); server = undefined; serverKey = undefined }
+export function stopTranscriptionServer() { for (const s of running) s.kill(); clearTimeout(idleTimer); server?.kill(); server = undefined; serverKey = undefined }

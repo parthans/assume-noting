@@ -979,7 +979,9 @@ app.whenReady().then(() => {
   const updatesAvailable = updatesOn({ packaged: app.isPackaged, fake: isFake(), profile: !!process.env.YOGURT_USER_DATA, platform: process.platform, appImage: !!process.env.APPIMAGE,
     feed: app.isPackaged && existsSync(join(process.resourcesPath, 'app-update.yml')),
     preview: app.isPackaged && isPreviewBuild((() => { try { return readFileSync(join(app.getAppPath(), 'package.json'), 'utf8') } catch { return '' } })()) })
-  hookUpdates({ file: join(userDataDir(), 'settings.json'), available: updatesAvailable, recording: () => !!activeMeeting() })
+  // this Mac build isn't signed with an Apple developer account, so it can't replace itself: it says when a new version is out
+  const notice = process.platform === 'darwin' && app.isPackaged && !isFake() && !process.env.YOGURT_USER_DATA
+  hookUpdates({ file: join(userDataDir(), 'settings.json'), available: updatesAvailable, notice, recording: () => !!activeMeeting() })
     .catch((err) => console.warn("couldn't start looking for new versions", err))
   // the Dock icon: the main window, even while the widget is up
   app.on('activate', showMain)

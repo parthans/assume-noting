@@ -29,7 +29,7 @@ export function SpokenSetting() {
       <span className="settings-permission-icon"><Languages size={17} strokeWidth={1.75} aria-hidden="true" /></span>
       <div className="settings-row-copy">
         <label htmlFor="settings-spoken" className="settings-label">{t('Spoken language')}</label>
-        <p className="settings-description">{'Pick the language of your meetings. Auto follows you between Hindi and English. Pick Marathi before a Marathi meeting.'}</p>
+        <p className="settings-description">{'Pick the language of your meetings. Auto follows you between Hindi and English, and picks up Marathi too when the transcript is read from the recording. Pick Marathi before a Marathi meeting.'}</p>
       </div>
       <SpokenSelect id="settings-spoken" testId="settings-spoken" />
     </div>
