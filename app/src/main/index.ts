@@ -17,7 +17,7 @@ import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isFake, userDataDir } from './paths'
 import { logToFile } from './log'
-import { cloudSetting, loadSettings, localeOf, notesLanguageSetting, notesStyleSetting, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings } from './settings'
+import { cloudSetting, loadSettings, localeOf, notesLanguageSetting, notesStyleSetting, recordingReminderOn, liveTranscriptOn, spokenSetting, stopsWhenCallEnds, updateSettings } from './settings'
 import { CALL_GONE_MS, useCallApps } from './detect'
 import { systemLocale } from './locale'
 import { APP_ID, PRODUCT } from '../shared/brand'
@@ -50,7 +50,7 @@ import { isId, text } from './ipcArgs'
 import { hookMics } from './mics'
 import { activeCapture, audioHelperPath, hookCapture, joinParts, onCaptureStart, onRecordingEvent, prepareAppend, recordingFinished, recordingPaused, recordingSettled, rejoinInterrupted, setRecordingPaused, settleRecording, tell, type WarnCode } from './capture'
 import { createWidget } from './widget'
-import { hookTranscription, onWhisperGpuOff, meetingLanguage, settleTranscription, speechLocaleFor, spokenChanged, transcriptionBacklogMs, stopTranscriptionServer, transcriptFinished, transcriptPartials } from './asr'
+import { hookTranscription, transcribeAgain, transcriptProgress, liveOff, onWhisperGpuOff, meetingLanguage, settleTranscription, speechLocaleFor, spokenChanged, transcriptionBacklogMs, stopTranscriptionServer, transcriptFinished, transcriptPartials } from './asr'
 import { hookCallNames, type Watch } from './callNames'
 import { helperWatch, killAllWatches } from './callNames/watch'
 import { macFullName } from './user'
@@ -525,6 +525,15 @@ app.whenReady().then(() => {
     warn: (code) => tell({ t: 'warn', code }), pidFile: join(userDataDir(), 'whisper-server.pid'),
     // the spoken language picked (with none, the computer's own or English only), read on each chunk so the footer's picker counts at once
     spoken: () => spokenSetting(loadSettings(settingsFile), systemLocale()),
+    // reading a saved recording needs afconvert, so only a Mac can leave the transcript for afterwards
+    live: () => process.platform !== 'darwin' || liveTranscriptOn(loadSettings(settingsFile), systemLocale()),
+    audioOf: async (id) => {
+      await recordingSettled(id)
+      const dir = join(userDataDir(), 'meetings', id), exts = audioExts(process.platform, isFake())
+      return Object.fromEntries((['me', 'them'] as const).flatMap((t) => { const f = trackFile(dir, t, exts); return f ? [[t, f]] : [] }))
+    },
+    onProgress: (id, share) => { win?.webContents.send('transcript:progress', id, share) },
+    backup: (id, lines) => { try { writeFileSync(join(userDataDir(), 'meetings', id, 'transcript.before.json'), JSON.stringify(lines)) } catch (e) { console.error('keeping a copy of the old transcript failed', e) } },
     // Apple's on-device speech for the live words (macOS 26, Apple Silicon); fake mode has a stand-in when a test asks
     speech: {
       host: { platform: process.platform, arch: process.arch, osRelease: isFake() ? (process.env.YOGURT_FAKE_SPEECH === '1' ? '25.4.0' : '24.0.0') : os.release() }, binary: audioHelperPath(),
@@ -541,6 +550,15 @@ app.whenReady().then(() => {
   })
   // Replay through the live channel so a stale async reply cannot overtake newer words or finals.
   ipcMain.on('transcript:subscribe', (e) => { for (const part of transcriptPartials()) e.sender.send('transcript:partial', part) })
+  ipcMain.handle('transcript:state', (_e, id: unknown) => isId(id)
+    ? { progress: transcriptProgress(id), liveOff: liveOff(id), canAgain: process.platform === 'darwin' } : { progress: null, liveOff: false, canAgain: false })
+  ipcMain.handle('transcript:again', async (_e, id: unknown) => {
+    if (!isId(id) || process.platform !== 'darwin') return 'failed'
+    if (activeMeeting()?.id === id) return 'recording'
+    const result = await transcribeAgain(id)
+    if (result === 'done') { void indexer.schedule(); win?.webContents.send('transcript:speakers', id); sendWidgetTranscript('transcript:speakers', id); notes.refresh(id) }
+    return result
+  })
   // hidden echo lines back into the transcript (and search)
   ipcMain.handle('transcript:restore', (_e, id: unknown, ids: unknown) => {
     if (!isId(id)) return

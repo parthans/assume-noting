@@ -9,6 +9,8 @@ import { whisperLanguage, type Spoken } from '../../shared/spoken'
 import { createWhisperServer, recoverer, vadModelPath, whisperServerPath, type WhisperServer } from './server'
 import { autoLanguages } from './languageModel'
 import { createTranscriber, type Line, type Transcribe } from './transcribe'
+import { decodeTrack, feedPipeline } from './fromAudio'
+import type { Track } from '../capture'
 import { meetingWords, respell, whisperPrompt } from '../vocab'
 import type { TranscriptPartial } from '../../shared/types'
 import type { Chunk } from './chunker'
@@ -20,7 +22,9 @@ import type { Chunk } from './chunker'
  */
 type Session = { pipeline: Pipeline | null; priorLines: Set<number>; done?: Promise<void>; store?: SessionStore; refresh?: (id: string) => void
   /** Apple's speech listens in this locale for the meeting (null: whisper only); off once whisper hears another language */
-  speech?: string | null }
+  speech?: string | null
+  /** no live transcript: the saved recording is transcribed once the meeting is over */
+  deferred?: boolean }
 
 /**
  * The saved transcript comes from whisper; Apple's words are the live view. Languages listed here are the ones where Apple's
@@ -80,6 +84,25 @@ export function spokenChanged() {
 /** segments and hideSegments: the echo sweep after the meeting (tests may leave them out) */
 type SessionStore = Pick<Store, 'updateMeeting'> & Partial<Pick<Store, 'segments' | 'hideSegments' | 'meeting'>>
 
+/** how a transcription from the saved recording ended; failed: the transcript there was is kept */
+export type AgainResult = 'done' | 'failed' | 'no-audio' | 'no-model' | 'recording'
+let fromAudio: ((id: string) => Promise<AgainResult>) | undefined
+/** meetings being transcribed from their recording, with how far along (0 to 1) */
+const progress = new Map<string, number>()
+export const transcriptProgress = (id: string): number | null => progress.get(id) ?? null
+
+/** Transcribes a finished meeting again from its saved recording, replacing its lines when it worked */
+export async function transcribeAgain(id: string): Promise<AgainResult> {
+  if (sessions.has(id)) return 'recording'
+  if (!fromAudio) return 'failed'
+  const s: Session = { pipeline: null, priorLines: new Set(), deferred: true }
+  let result: AgainResult = 'failed'
+  sessions.set(id, s)
+  s.done = fromAudio(id).then((r) => { result = r }).catch((e) => console.error('transcribing again failed', e)).finally(() => { if (sessions.get(id) === s) sessions.delete(id); armServerIdle() })
+  await s.done
+  return result
+}
+
 let server: WhisperServer | undefined
 let serverKey: string | undefined
 const sessions = new Map<string, Session>()
@@ -130,7 +153,7 @@ function armServerIdle() {
 const NO_MODEL_NOTE_DELAY_MS = 400
 
 export function hookTranscription(p: {
-  store: Pick<Store, 'addSegments' | 'updateMeeting'> & Partial<Pick<Store, 'segments' | 'hideSegments' | 'meeting'>>
+  store: Pick<Store, 'addSegments' | 'updateMeeting'> & Partial<Pick<Store, 'segments' | 'hideSegments' | 'meeting' | 'deleteSegments'>>
   /** the speech model, once setup has it */
   modelPath: () => string | undefined
   send: (seg: Omit<Segment, 'id'>) => void
@@ -158,6 +181,16 @@ export function hookTranscription(p: {
   speech?: { host: SpeechHost; binary: string; ui: () => string; last: () => string | null; locales?: () => Promise<SpeechLocales>; install?: (locale: string) => Promise<boolean> }
   /** the spoken language picked in Settings or the note (English only when left out) */
   spoken?: () => Spoken
+  /** words while recording; false: the saved recording is transcribed after the meeting (live when left out) */
+  live?: () => boolean
+  /** a meeting's saved recording, one file per side */
+  audioOf?: (meetingId: string) => Promise<Partial<Record<Track, string>>>
+  /** how far a transcription from the recording has got (null: over) */
+  onProgress?: (meetingId: string, share: number | null) => void
+  /** where a copy of the replaced lines is kept */
+  backup?: (meetingId: string, lines: Segment[]) => void
+  /** for tests: reads a saved track */
+  decode?: (file: string) => Promise<Int16Array>
 }): () => void {
   idleMs = p.serverIdleMs ?? SERVER_IDLE_MS
   spokenNow = p.spoken ?? (() => 'en')
@@ -166,9 +199,77 @@ export function hookTranscription(p: {
     speechDeps = { ui: sp.ui, last: sp.last, install: sp.install ?? ((l) => installSpeechLocale(sp.binary, l)) }
     void (sp.locales ?? (() => readSpeechLocales(sp.binary)))().then((l) => { speechLocales = l; if (l.available) console.log(`speech: Apple's on-device speech can listen in ${l.installed.length} of ${l.supported.length} locales`) })
   } else { speechDeps = undefined; speechLocales = { available: false, supported: [], installed: [] } }
+  // one recording at a time, and never in the way of a meeting being transcribed live
+  let line: Promise<unknown> = Promise.resolve()
+  const liveNow = () => [...sessions.values()].some((s) => s.pipeline)
+  const clearOfLive = async () => { while (liveNow()) await new Promise((r) => setTimeout(r, 1000)) }
+  const readRecording = async (id: string): Promise<AgainResult> => {
+    const files = await p.audioOf?.(id) ?? {}
+    if (!files.me && !files.them) return 'no-audio'
+    const model = p.modelPath()
+    if (!model && !p.transcriber && !isFake()) { p.warn('no-speech-model'); return 'no-model' }
+    const say = (share: number | null) => { if (share === null) progress.delete(id); else progress.set(id, share); p.onProgress?.(id, share) }
+    say(0)
+    try {
+      const tracks: Partial<Record<Track, Int16Array>> = {}
+      for (const t of ['me', 'them'] as const) if (files[t]) tracks[t] = await (p.decode ?? decodeTrack)(files[t]!)
+      await clearOfLive()
+      const old = p.store.segments?.(id, { hidden: true }) ?? []
+      const langs = new Map<string, number>()
+      const hear = (lang: string, chars: number) => { langs.set(lang, (langs.get(lang) ?? 0) + chars) }
+      const promptOf = () => { const m = p.store.meeting?.(id); return m ? whisperPrompt(meetingWords(m)) : '' }
+      let transcribe: Transcribe
+      if (p.transcriber) { const f = p.transcriber; transcribe = async (c, o) => f(c, hear, o) }
+      else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow()))
+      else {
+        const run = createTranscriber({ url: async () => { await clearOfLive(); return serverFor(model!, p.pidFile, p.server).url() },
+          onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf, language: () => whisperLanguage(spokenNow()), among: () => autoLanguages(model, spokenNow()) })
+        // a meeting that started meanwhile may have taken the server for its own model: once more when it is over
+        transcribe = async (c, o) => { try { return await run(c, o) } catch { await clearOfLive(); return run(c, o) } }
+      }
+      let broke = false
+      const found: Omit<Segment, 'id'>[] = []
+      // names the call app showed are kept: the old line that overlaps most says who was talking
+      const nameOf = (a: number, b: number) => {
+        let name: string | null = null, most = 0
+        for (const l of old) if (l.track === 'them' && l.speaker) { const o = Math.min(b, l.endMs) - Math.max(a, l.startMs); if (o > most) { most = o; name = l.speaker } }
+        return name ?? p.nameOf?.(id, a, b) ?? null
+      }
+      const pipeline = createPipeline({ meetingId: id, transcribe, save: (segs) => { found.push(...segs) }, emit: () => {}, onWarn: (w) => { if (w === 'transcribe-failed') broke = true },
+        nameOf, respell: (t) => { const m = p.store.meeting?.(id); return m ? respell(t, meetingWords(m)) : t }, holdMs: p.holdMs, extraWaitMs: p.extraWaitMs })
+      await feedPipeline(tracks, pipeline, say)
+      // a partly read recording never replaces a transcript; with none there yet, what was read is better than nothing
+      if (old.length ? broke || !found.length : broke && !found.length) return 'failed'
+      if (broke) p.warn('transcribe-failed')
+      if (pipeline.echoPresent()) {
+        const them = found.filter((l) => l.track === 'them')
+        for (const l of found) {
+          if (l.track !== 'me' || l.hidden) continue
+          const c = echoConfidence(l, them, { echo: true, correlatedAt: (ms) => pipeline.echoAt(ms), over: (a, b) => pipeline.echoOver(a, b) })
+          if (c) { l.hidden = true; if (c === 'high') l.echoConfident = true }
+        }
+      }
+      found.sort((a, b) => a.startMs - b.startMs)
+      if (old.length) p.backup?.(id, old)
+      // the new lines first: a quit in between leaves both, never neither
+      p.store.addSegments(found)
+      if (old.length) p.store.deleteSegments?.(old.map((l) => l.id))
+      let best: string | null = null, most = 0
+      for (const [lang, n] of langs) if (n > most) { best = lang; most = n }
+      if (best) p.store.updateMeeting(id, { language: best })
+      p.refresh?.(id)
+      return 'done'
+    } finally { say(null) }
+  }
+  fromAudio = (id) => {
+    const run = line.then(() => readRecording(id))
+    line = run.catch(() => {})
+    return run
+  }
   const open = (id: string): Session => {
     const have = sessions.get(id)
-    if (have) return have
+    // a meeting recorded on while its last part is still being written down starts a session of its own
+    if (have && !have.done) return have
     const warned = new Set<TranscribeWarn>()
     const warnOnce = (k: TranscribeWarn) => { if (!warned.has(k)) { warned.add(k); p.warn(k) } }
     let transcribe: Transcribe | undefined
@@ -180,7 +281,9 @@ export function hookTranscription(p: {
       if (locked && s.speech && speechDisagrees(s.speech, lang)) speechOff(s, `whisper heard ${lang}, not ${s.speech}`)
     }
     const promptOf = () => { const m = p.store.meeting?.(id); return m ? whisperPrompt(meetingWords(m)) : '' }
-    if (p.transcriber) { const f = p.transcriber; transcribe = async (c, o) => f(c, (l, n, locked) => hear(l, n, locked), o) }
+    const deferred = p.live?.() === false
+    if (deferred) { /* the recording is read when the meeting is over */ }
+    else if (p.transcriber) { const f = p.transcriber; transcribe = async (c, o) => f(c, (l, n, locked) => hear(l, n, locked), o) }
     // fake mode's stand-in is loaded only in fake mode, so it stays out of what real runs load
     else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow()))
     else {
@@ -198,7 +301,7 @@ export function hookTranscription(p: {
       }
     }
     const s: Session = {
-      store: p.store, refresh: p.refresh, speech: speechLocaleFor(id), priorLines: new Set(p.store.segments?.(id).map((s) => s.id) ?? []),
+      store: p.store, refresh: p.refresh, deferred, speech: deferred ? null : speechLocaleFor(id), priorLines: new Set(p.store.segments?.(id).map((s) => s.id) ?? []),
       pipeline: transcribe ? createPipeline({ meetingId: id, transcribe, save: (segs) => {
         p.store.addSegments(segs)
         if (segs.some(s => s.hidden)) p.refresh?.(id)
@@ -269,12 +372,11 @@ function sweepEcho(id: string, s: Session) {
 /** After the recorder is done (no more audio coming), the pipeline finishes what it has, then echoes are swept */
 function finishSession(id: string, s: Session, audioDone: () => Promise<void> = () => Promise.resolve(), store?: SessionStore): Promise<void> {
   s.store ??= store
-  s.done ??= audioDone().then(() => s.pipeline?.finish()).then(() => sweepEcho(id, s)).catch((e) => console.error('finishing the transcript failed', e)).finally(() => {
+  s.done ??= audioDone().then(async () => { if (s.deferred) await fromAudio?.(id); else await s.pipeline?.finish() }).then(() => sweepEcho(id, s)).catch((e) => console.error('finishing the transcript failed', e)).finally(() => {
     // the meeting's main language is kept with it, for notes written later (after a restart too)
     const lang = meetingLanguage(id)
     if (lang) { try { s.store?.updateMeeting(id, { language: lang }) } catch (e) { console.error('saving the language failed', e) } }
-    heard.delete(id)
-    if (sessions.get(id) === s) sessions.delete(id)
+    if (sessions.get(id) === s) { heard.delete(id); sessions.delete(id) }
     armServerIdle()
   })
   return s.done
@@ -290,6 +392,8 @@ export const transcriptionBacklogMs = (): number => Math.max(0, ...[...sessions.
 
 /** Lines are still being worked on or held */
 export const transcribing = (): boolean => sessions.size > 0
+/** this meeting is recording without a live transcript: its lines come after it */
+export const liveOff = (id: string): boolean => sessions.get(id)?.deferred === true
 
 /** Quitting: finish the transcript of any meeting (the recorder has been stopped first); after capMs give up */
 export async function settleTranscription(capMs = 20_000): Promise<void> {

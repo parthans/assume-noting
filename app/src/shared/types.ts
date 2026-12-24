@@ -105,6 +105,11 @@ export type YogurtApi = {
     get(meetingId: string, o?: { hidden?: boolean; last?: number }): Promise<Segment[]>
     /** brings hidden lines back: the ones given, or all of the meeting's */
     restore(meetingId: string, ids?: number[]): Promise<void>
+    /** transcribes the saved recording again and replaces the lines; anything but done keeps them */
+    again(meetingId: string): Promise<'done' | 'failed' | 'no-audio' | 'no-model' | 'recording'>
+    /** progress: how far a transcription from the recording is (0 to 1; null: none); liveOff: this recording gets its lines afterwards */
+    state(meetingId: string): Promise<{ progress: number | null; liveOff: boolean; canAgain: boolean }>
+    onProgress(cb: (meetingId: string, progress: number | null) => void): () => void
     /** each line as it is saved (a me line a couple of seconds after it was said); returns the way to stop listening */
     onSegment(cb: (s: Omit<Segment, 'id'>) => void): () => void
     /** the meeting's saved lines changed (names from the call after it, echo lines shown again): read them again with get */
@@ -246,7 +251,7 @@ export type YogurtApi = {
   }
   settings: {
     /** myName: what the person is called in meetings (their Mac's full name, macName, when they never changed it) */
-    get(): Promise<{ theme: Theme; openAtLogin: boolean; showInMenuBar: boolean; /** the language picked; '' follows the Mac */ language: string; /** the language in use */ locale: string; /** the Mac's language, among Yogurt's */ systemLocale: string; myName: string; macName: string; /** a recording stops by itself when its call ends (off: ask first) */ stopWhenCallEnds: boolean; recordingReminder: boolean; /** personal jargon, spelled as typed */ jargon: string[]; /** the language people speak in meetings */ spoken: import('./spoken').Spoken; /** the language notes are written in; '' is each meeting's own */ notesLanguage: import('./spoken').NotesLanguage | ''; /** the cloud model, without its key */ cloud: import('./cloud').CloudView; /** how Summaries are written: template, next steps first, the person's own request */ notesStyle: import('./templates').NotesStyle }>
+    get(): Promise<{ theme: Theme; openAtLogin: boolean; showInMenuBar: boolean; /** the language picked; '' follows the Mac */ language: string; /** the language in use */ locale: string; /** the Mac's language, among Yogurt's */ systemLocale: string; myName: string; macName: string; /** a recording stops by itself when its call ends (off: ask first) */ stopWhenCallEnds: boolean; recordingReminder: boolean; /** personal jargon, spelled as typed */ jargon: string[]; /** the language people speak in meetings */ spoken: import('./spoken').Spoken; /** words show while recording */ liveTranscript: boolean; /** the language notes are written in; '' is each meeting's own */ notesLanguage: import('./spoken').NotesLanguage | ''; /** the cloud model, without its key */ cloud: import('./cloud').CloudView; /** how Summaries are written: template, next steps first, the person's own request */ notesStyle: import('./templates').NotesStyle }>
     /** blank goes back to the Mac's full name */
     setName(name: string): Promise<void>
     setTheme(v: Theme): Promise<void>
@@ -254,6 +259,7 @@ export type YogurtApi = {
     setShowInMenuBar(on: boolean): Promise<void>
     setStopWhenCallEnds(on: boolean): Promise<void>
     setRecordingReminder(on: boolean): Promise<void>
+    setLiveTranscript(on: boolean): Promise<void>
     /** saves the whole list; gives back what was kept */
     setJargon(terms: string[]): Promise<string[]>
     /** the interface language ('' follows the Mac); gives back the one now in use */

@@ -5,7 +5,7 @@ import { Loading } from './Loading'
 import { useLoadingState } from '../useLoadingState'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { AudioLines, ArrowDown, ChevronDown, Search as SearchIcon } from 'lucide-react'
+import { AudioLines, ArrowDown, ChevronDown, Search as SearchIcon, RotateCw } from 'lucide-react'
 import type { Segment, TranscriptPartial } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
 import { useLanguage } from '../i18n'
@@ -53,9 +53,35 @@ function useLines(id: string) {
         return [...cur.map((l) => fresh.get(key(l)) ?? l), ...saved.filter((l) => !have.has(key(l)))].sort((a, b) => a.startMs - b.startMs)
       }))
     })
-    return () => { active = false; off(); offSpeakers() }
+    // transcribed again from the recording: the saved lines replace everything shown
+    const offRead = window.yogurt.transcript.onProgress((m, share) => {
+      if (m !== id || share !== null) return
+      void window.yogurt.transcript.get(id, { hidden: true }).then((saved) => { if (active) setLines(saved) })
+    })
+    return () => { active = false; off(); offSpeakers(); offRead() }
   }, [id])
   return { lines, live, loaded }
+}
+
+/** transcribing from the saved recording: whether this recording waits for it, how far it is, and asking for it */
+function useFromRecording(id: string, recording: boolean) {
+  const [state, setState] = useState<{ progress: number | null; liveOff: boolean; canAgain: boolean }>({ progress: null, liveOff: false, canAgain: false })
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let on = true
+    setFailed(false)
+    const read = () => { void window.yogurt.transcript.state(id).then((s) => { if (on) setState(s) }) }
+    read()
+    // the recording's session opens a moment after the screen says it records
+    const later = window.setTimeout(read, 1500)
+    const off = window.yogurt.transcript.onProgress((m, progress) => { if (m === id) setState((s) => ({ ...s, progress })) })
+    return () => { on = false; clearTimeout(later); off() }
+  }, [id, recording])
+  const again = useCallback(() => {
+    setFailed(false)
+    void window.yogurt.transcript.again(id).then((r) => setFailed(r !== 'done'), () => setFailed(true))
+  }, [id])
+  return { ...state, failed, again }
 }
 
 /**
@@ -181,6 +207,8 @@ export function Transcript({ id, recording, inline = false, active = true, onClo
     if (document.activeElement?.closest('[data-key]')?.getAttribute('data-key') === key(l)) restoreFocus.current = key(l)
     void window.yogurt.transcript.restore(id, [l.id]).catch(() => { restoreFocus.current = undefined; setRestoreError(true) })
   }, [id])
+  const reading = useFromRecording(id, recording)
+  const writing = reading.progress === null ? null : `Writing the transcript from the recording… ${Math.round(reading.progress * 100)}%`
   const [query, setQuery] = useState('')
   const pointerSearch = useRef(false)
   const [animateSearch, setAnimateSearch] = useState(false)
@@ -195,6 +223,7 @@ export function Transcript({ id, recording, inline = false, active = true, onClo
     void window.yogurt.audio.tracks(id).then((t) => { if (on) setTracks(t) })
     return () => { on = false }
   }, [id, recording])
+  const canAgain = !recording && reading.canAgain && reading.progress === null && tracks.length > 0
   const player = useRef<PlayerHandle>(null)
   const playable = tracks.length > 0
   const playbackDock = useRef<HTMLDivElement>(null)
@@ -368,6 +397,7 @@ export function Transcript({ id, recording, inline = false, active = true, onClo
           <SearchIcon size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
           <input data-testid="transcript-search" value={query} onFocus={() => { setAnimateSearch(pointerSearch.current); pointerSearch.current = false }} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search')} aria-label={t('Search the transcript')} spellCheck={false} />
         </label>
+        {canAgain && allLines.length > 0 && <div className="transcript-actions"><button data-testid="transcript-again" onClick={reading.again} aria-label="Transcribe again from the recording" title="Transcribe again from the recording (replaces these lines)" className="ghost-btn !p-1.5"><RotateCw size={14} strokeWidth={1.75} aria-hidden="true" /></button></div>}
         {!inline && onClose && <div className="transcript-actions"><button data-testid="transcript-close" onClick={onClose} aria-label={t('Hide transcript')} title={t('Hide transcript')} className="ghost-btn !p-1.5"><ChevronDown size={15} aria-hidden="true" /></button></div>}
       </div>
   )
@@ -377,10 +407,13 @@ export function Transcript({ id, recording, inline = false, active = true, onClo
       className={inline ? 'transcript-inline' : 'chat-in pointer-events-auto absolute inset-x-0 bottom-1 z-20 mx-auto flex h-[min(44vh,480px)] w-[min(720px,calc(100%-48px))] flex-col rounded-xl border border-line bg-float shadow-[var(--shadow)]'}>
       {active && (toolbar ? createPortal(tools, toolbar) : tools)}
       {restoreError && <p role="alert" className="px-4 text-xs text-muted">{t("Couldn't save your changes")}</p>}
+      {writing && allLines.length > 0 && <p role="status" data-testid="transcript-writing" className="px-4 text-xs text-muted">{writing}</p>}
+      {reading.failed && <p role="alert" className="px-4 text-xs text-muted">Couldn't transcribe the recording. Nothing was changed.</p>}
       <div className="transcript-scroll-wrap relative flex min-h-0 flex-1 flex-col">
         <ScrollFade enabled={active && loaded}><ol data-loaded={loaded} data-loading-phase={loadingPhase} data-testid="transcript" ref={list} onScroll={onScroll} onWheel={theirs} onTouchStart={theirs} onPointerDown={theirs} onKeyDownCapture={theirs} onKeyDown={onKeyDown} className="loading-content transcript-loading-content flex flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4 pt-2 text-sm leading-[1.55]">
           {loadingPhase !== 'ready' && <li className="loading-placeholder"><Loading layout="transcript" /></li>}
-          {loaded && allLines.length === 0 && liveSaid.length === 0 && <li data-testid="transcript-empty" className="note-empty empty-state"><div className="empty-state-content"><div className="empty-tile"><AudioLines size={28} strokeWidth={1.5} aria-hidden="true" /></div>{t('Nothing heard yet.')}</div></li>}
+          {loaded && allLines.length === 0 && liveSaid.length === 0 && <li data-testid="transcript-empty" className="note-empty empty-state"><div className="empty-state-content"><div className="empty-tile"><AudioLines size={28} strokeWidth={1.5} aria-hidden="true" /></div>{writing ?? (recording && reading.liveOff ? 'Recording. The transcript is written from the audio after you stop.' : t('Nothing heard yet.'))}
+            {canAgain && <button data-testid="transcript-read" type="button" onClick={reading.again} className="ghost-btn">Transcribe the recording</button>}</div></li>}
           {allLines.length > 0 && grouped.length === 0 && <li data-testid="transcript-none" className="note-empty">{t('Nothing found for “{query}”.', { query: typed })}</li>}
           {grouped.map(run => <Fragment key={key(run.lines[0])}>
             {run.echo && <li className="transcript-echo" data-testid="transcript-echo">

@@ -85,6 +85,13 @@ const api: YogurtApi = {
   transcript: {
     get: (id, o) => ipcRenderer.invoke('transcript:get', id, o),
     restore: (id, ids) => ipcRenderer.invoke('transcript:restore', id, ids),
+    again: (id) => ipcRenderer.invoke('transcript:again', id),
+    state: (id) => ipcRenderer.invoke('transcript:state', id),
+    onProgress: (cb) => {
+      const on = (_e: unknown, id: string, share: number | null) => cb(id, share)
+      ipcRenderer.on('transcript:progress', on)
+      return () => { ipcRenderer.removeListener('transcript:progress', on) }
+    },
     onSegment: (cb) => {
       const on = (_e: unknown, seg: Parameters<typeof cb>[0]) => cb(seg)
       ipcRenderer.on('transcript:segment', on)
@@ -230,6 +237,7 @@ const api: YogurtApi = {
     setLanguage: (id) => ipcRenderer.invoke('settings:language', id),
     onLanguage: (cb) => { const f = (_e: unknown, locale: string) => cb(locale); ipcRenderer.on('settings:language', f); return () => { ipcRenderer.off('settings:language', f) } },
     setSpoken: (v) => ipcRenderer.invoke('settings:spoken', v),
+    setLiveTranscript: (on) => ipcRenderer.invoke('settings:live-transcript', on),
     setNotesLanguage: (v) => ipcRenderer.invoke('settings:notes-language', v),
     setNotesStyle: (patch) => ipcRenderer.invoke('settings:notes-style', patch),
     setCloud: (v) => ipcRenderer.invoke('settings:cloud', v),

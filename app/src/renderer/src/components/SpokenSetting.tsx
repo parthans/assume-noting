@@ -1,6 +1,6 @@
 import { LoadingContent } from './LoadingContent'
 import { useEffect, useState } from 'react'
-import { ChevronDown, FileText, Languages } from 'lucide-react'
+import { Captions, ChevronDown, FileText, Languages } from 'lucide-react'
 import { NOTES_LANGUAGES, SPOKEN, autonym, type NotesLanguage, type Spoken } from '../../../shared/spoken'
 import { t } from '../../../shared/i18n'
 
@@ -10,7 +10,7 @@ const label = (s: Spoken) => (s === 'en' ? t('English only') : s === 'multi' ? '
 export function SpokenSelect({ id, testId }: { id: string; testId: string }) {
   const [spoken, setSpoken] = useState<Spoken>()
   useEffect(() => { void window.yogurt.settings.get().then((p) => setSpoken(p.spoken)) }, [])
-  const choose = (v: Spoken) => { setSpoken(v); void window.yogurt.settings.setSpoken(v) }
+  const choose = (v: Spoken) => { setSpoken(v); void window.yogurt.settings.setSpoken(v).then(() => window.dispatchEvent(new Event('spoken-chosen'))) }
   return (
     <span className="settings-select-wrap">
       <select id={id} data-testid={testId} value={spoken ?? 'en'} disabled={!spoken} onChange={(e) => choose(e.target.value as Spoken)} className="settings-select">
@@ -32,6 +32,28 @@ export function SpokenSetting() {
         <p className="settings-description">{'Pick the language of your meetings. Auto follows you between Hindi and English. Pick Marathi before a Marathi meeting.'}</p>
       </div>
       <SpokenSelect id="settings-spoken" testId="settings-spoken" />
+    </div>
+  )
+}
+
+/** Settings → Language: words while recording, or the whole transcript from the audio afterwards */
+export function LiveTranscriptSetting() {
+  const [on, setOn] = useState<boolean>()
+  useEffect(() => {
+    const read = () => { void window.yogurt.settings.get().then((p) => setOn(p.liveTranscript)) }
+    read()
+    window.addEventListener('spoken-chosen', read)
+    return () => window.removeEventListener('spoken-chosen', read)
+  }, [])
+  return (
+    <div className="settings-row" data-kind="live-transcript">
+      <span className="settings-permission-icon"><Captions size={17} strokeWidth={1.75} aria-hidden="true" /></span>
+      <div className="settings-row-copy">
+        <p className="settings-label">Show words while recording</p>
+        <p className="settings-description">Off for Hindi, Marathi and Auto until you turn it on: live words are often wrong there, so the transcript is written from the audio after you stop.</p>
+      </div>
+      <button data-testid="live-transcript-toggle" role="switch" aria-checked={!!on} aria-label="Show words while recording" disabled={on === undefined}
+        onClick={() => { setOn(!on); void window.yogurt.settings.setLiveTranscript(!on) }} className="settings-toggle"><span className="settings-toggle-knob" /></button>
     </div>
   )
 }

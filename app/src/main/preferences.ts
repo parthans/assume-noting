@@ -1,5 +1,5 @@
 import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
-import { cloudView, loadSettings, localeOf, notesLanguageSetting, notesStyleSetting, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings } from './settings'
+import { cloudView, loadSettings, localeOf, notesLanguageSetting, notesStyleSetting, recordingReminderOn, liveTranscriptOn, spokenSetting, stopsWhenCallEnds, updateSettings } from './settings'
 import { cleanExtra, isTemplate, type NotesStylePatch } from '../shared/templates'
 import type { CloudPatch } from '../shared/cloud'
 import { systemLocale } from './locale'
@@ -53,7 +53,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     // what the Mac says, so a change in System Settings shows here
     // locale: every window (main, card, widget) shows the interface language
     // language: the one picked ('' is the Mac's); locale: the one in use; systemLocale: the Mac's, for the picker
-    return { theme: s.theme ?? 'system', openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: s.showInMenuBar !== false, language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), jargon: cleanJargon(s.jargon), spoken: spokenSetting(s, systemLocale()), notesLanguage: notesLanguageSetting(s) ?? '', cloud: cloudView(s), notesStyle: notesStyleSetting(s) }
+    return { theme: s.theme ?? 'system', openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: s.showInMenuBar !== false, language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), jargon: cleanJargon(s.jargon), spoken: spokenSetting(s, systemLocale()), liveTranscript: liveTranscriptOn(s, systemLocale()), notesLanguage: notesLanguageSetting(s) ?? '', cloud: cloudView(s), notesStyle: notesStyleSetting(s) }
   })
   // what the person is called in meetings (who "You" is when naming voices); blank: the Mac's full name again
   ipcMain.handle('settings:name', (_e, v: unknown) => {
@@ -90,6 +90,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     return jargon
   })
   // whatever is picked is written down: with nothing written, it follows the computer's language
+  ipcMain.handle('settings:live-transcript', (_e, on: unknown) => { if (typeof on === 'boolean') updateSettings(d.file, { liveTranscript: on }) })
   ipcMain.handle('settings:spoken', (_e, v: unknown) => {
     if (!isSpoken(v)) return
     updateSettings(d.file, { spoken: v })

@@ -199,11 +199,12 @@ export function createPipeline(p: {
   return {
     /** Reopening a transcript uses the same current words as its live updates. */
     partials: () => (['me', 'them'] as const).map(partOf),
-    push(track: Track, ms: number, samples: Float32Array) {
+    /** read: the same audio as it should be transcribed (a finished recording's quiet parts made louder) */
+    push(track: Track, ms: number, samples: Float32Array, read = samples) {
       if (closed) return
       wallOffset = Date.now() - (ms + samples.length / 16)
       echo.push(track, ms, samples)
-      cut.push(track, ms, samples)
+      cut.push(track, ms, read)
     },
     /** the meeting is over: what is left is transcribed, held lines are checked and saved now */
     finish(): Promise<void> {

@@ -8,7 +8,7 @@ import { osWords } from '../keys'
 import { applyLanguage } from '../i18n'
 import { flushOpenNotes } from '../noteAutosave'
 import { Jargon } from '../components/Jargon'
-import { NotesLanguageSetting, SpokenSetting } from '../components/SpokenSetting'
+import { LiveTranscriptSetting, NotesLanguageSetting, SpokenSetting } from '../components/SpokenSetting'
 import { SummarySettings } from '../components/SummarySettings'
 import { VoiceModels } from '../components/VoiceModels'
 import type { CloudPatch, CloudView } from '../../../shared/cloud'
@@ -135,6 +135,7 @@ export function Settings({ revision = 0 }: { revision?: number }) {
           <div data-testid="settings-language" className="settings-group">
             <AppLanguage />
             <SpokenSetting />
+            <LiveTranscriptSetting />
             <NotesLanguageSetting />
             <Jargon />
           </div>

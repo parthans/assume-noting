@@ -36,6 +36,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   jargon?: string[]
   /** the language people speak in meetings (shared/spoken.ts); left out, the computer's own when it can be picked, else English only */
   spoken?: Spoken
+  /** words while recording; unset: on, except where live words are often wrong (LOW_LIVE_ACCURACY) */
+  liveTranscript?: boolean
   /** the language notes are written in (shared/spoken.ts); the meeting's own when left out */
   notesLanguage?: NotesLanguage
   /** the template Summaries are written with (shared/templates.ts); 'general' when left out */
@@ -50,6 +52,9 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   autoUpdate?: boolean }
 
 /** the spoken language picked; with none, the computer's own (system: its locale) when it can be picked, else "English only" */
+/** Hindi, Marathi and Auto: live words come out badly enough that they are better read from the recording afterwards */
+export const LOW_LIVE_ACCURACY: ReadonlySet<Spoken> = new Set<Spoken>(['multi', 'hi', 'mr'])
+export const liveTranscriptOn = (s: Settings, system = ''): boolean => s.liveTranscript ?? !LOW_LIVE_ACCURACY.has(spokenOf(s.spoken, system))
 export const spokenSetting = (s: Settings, system = ''): Spoken => spokenOf(s.spoken, system)
 /** the language notes are to be written in; null: each meeting's own */
 export const notesLanguageSetting = (s: Settings): NotesLanguage | null => (isNotesLanguage(s.notesLanguage) ? s.notesLanguage : null)
