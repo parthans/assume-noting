@@ -27,6 +27,8 @@ export type YogurtApi = {
   capabilities: Capabilities
   /** test mode: stand-ins for models, audio and calendars */
   fake: boolean
+  /** macOS 27.3 or later: the access for speaker names is under System & App Protection Override */
+  splitAccess?: boolean
   setup: {
     state(): Promise<SetupState>
     /** called with each change; returns the way to stop listening */

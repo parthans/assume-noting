@@ -17,7 +17,9 @@ export const SETTINGS_URL: Record<PermissionKind, string> = {
   systemAudio: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
   calendar: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars',
   notifications: 'x-apple.systempreferences:com.apple.Notifications-Settings.extension',
-  accessibility: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',
+  // from macOS 27.3 the list apps land in is not the Accessibility one: Privacy & Security itself is opened
+  accessibility: ((v) => v[0]! > 27 || (v[0] === 27 && (v[1] ?? 0) >= 3))(globalThis.process?.getSystemVersion?.().split('.').map(Number) ?? [0])
+    ? 'x-apple.systempreferences:com.apple.preference.security' : 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',
 }
 
 /**

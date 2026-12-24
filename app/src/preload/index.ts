@@ -8,6 +8,8 @@ const api: YogurtApi = {
   os: platformOf(process.platform, process.env),
   capabilities: capabilities(platformOf(process.platform, process.env)),
   fake: process.env.YOGURT_FAKE === '1',
+  // macOS 27.3 moved the permission apps need to read other apps' windows to a new list
+  splitAccess: process.platform === 'darwin' && ((v) => v[0]! > 27 || (v[0] === 27 && (v[1] ?? 0) >= 3))(process.getSystemVersion?.().split('.').map(Number) ?? [0]),
   setup: {
     state: () => ipcRenderer.invoke('setup:state'),
     onState: (cb) => {

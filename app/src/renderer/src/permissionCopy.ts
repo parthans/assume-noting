@@ -28,7 +28,9 @@ export const permissionCopy = (k: PermissionKind): { icon: LucideIcon; name: str
     }
     case 'accessibility': return {
       icon: Users, name: t('Names from your calls'), reason: t('Lets Yogurt read who is talking in Zoom, Meet and Teams. Without it, the others show as Them.'),
-      pane: t('Accessibility'), where: t('In Accessibility, find Yogurt and turn it on.'),
+      ...(globalThis.window?.yogurt?.splitAccess
+        ? { pane: 'System & App Protection Override', where: 'In System & App Protection Override, under Privacy & Security, find Assume Noting and turn it on. This is optional: it is only for speaker names, and it lets an app control other apps.' }
+        : { pane: t('Accessibility'), where: t('In Accessibility, find Yogurt and turn it on.') }),
     }
   }
 }

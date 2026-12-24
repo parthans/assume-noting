@@ -90,7 +90,7 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
         <FinishSetup collapsed={collapsed} />
         {nav(links[2])}
         {nav(links[3])}
-        <div className="workspace-brand"><span className="workspace-wordmark"><Wordmark height={25} /></span></div>
+        <div className="workspace-brand" style={{ flexDirection: "column", alignItems: "flex-start", justifyContent: "center" }}><span className="workspace-wordmark"><Wordmark height={25} /></span><Version /></div>
       </div>
       </div>
     </Sidebar.Container>
@@ -117,4 +117,11 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
 
     </div>
   </div>
+}
+
+/** which version this is, under the name, for anyone reporting a problem */
+function Version() {
+  const [version, setVersion] = useState('')
+  useEffect(() => { void window.yogurt.updates?.status().then((s) => setVersion(s?.version ?? '')).catch(() => {}) }, [])
+  return version ? <span data-testid="app-version" className="block pl-[33px] text-[11px] leading-3 opacity-60">v{version}</span> : null
 }

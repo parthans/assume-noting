@@ -152,6 +152,16 @@ export function Settings({ revision = 0 }: { revision?: number }) {
 
           <Updates />
 
+          <h2 className="settings-section-heading">Contact</h2>
+          <div className="settings-group"><div className="settings-row"><div className="settings-row-copy">
+            <p className="settings-label">Made by Partha Srinivasan</p>
+            <p className="settings-description">
+              <a className="underline" href="https://parthans.com/contact/" target="_blank" rel="noreferrer">parthans.com/contact</a>{' · '}
+              <a className="underline" href="https://www.linkedin.com/in/parthans" target="_blank" rel="noreferrer">LinkedIn</a>{' · '}
+              <a className="underline" href="https://github.com/parthans/assume-noting/issues" target="_blank" rel="noreferrer">Report a problem</a>
+            </p>
+          </div></div></div>
+
           <h2 className="settings-section-heading">{t('Keyboard shortcuts')}</h2>
           <dl data-testid="settings-shortcuts" className="settings-group settings-shortcuts">
             {appShortcuts().map(([label, keys]) =>
