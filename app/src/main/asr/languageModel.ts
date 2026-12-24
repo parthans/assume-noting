@@ -22,6 +22,12 @@ export function modelForLanguage(standard: string | undefined, spoken: Spoken, e
   return exists(own) ? own : standard
 }
 
-/** the languages to choose between on every chunk: only with the Hinglish model listening for Multi-language */
-export const autoLanguages = (model: string | undefined, spoken: Spoken): readonly string[] | undefined =>
-  spoken === 'multi' && model && basename(model) === LANGUAGE_MODELS.multi ? AUTO_LANGUAGES : undefined
+/** Marathi listens for these: people mix in English, which the Marathi model gets entirely wrong when told it is Marathi */
+export const MARATHI_LANGUAGES = ['mr', 'en'] as const
+
+/** the languages to choose between on every chunk: only with that choice's own model listening */
+export const autoLanguages = (model: string | undefined, spoken: Spoken): readonly string[] | undefined => {
+  if (!model || basename(model) !== LANGUAGE_MODELS[spoken]) return undefined
+  if (spoken === 'multi') return AUTO_LANGUAGES
+  return spoken === 'mr' ? MARATHI_LANGUAGES : undefined
+}
