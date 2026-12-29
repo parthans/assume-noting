@@ -534,7 +534,7 @@ app.whenReady().then(() => {
     nameOf: (id, a, b) => callNames.nameFor(id, a, b),
     refresh: (id) => { win?.webContents.send('transcript:speakers', id); sendWidgetTranscript('transcript:speakers', id) },
     sendPartial: (part) => { win?.webContents.send('transcript:partial', part); sendWidgetTranscript('transcript:partial', part) },
-    warn: (code) => tell({ t: 'warn', code }), pidFile: join(userDataDir(), 'whisper-server.pid'),
+    warn: (code) => tell({ t: 'warn', code }), pidFile: join(userDataDir(), 'whisper-server.pid'), pendingFile: join(userDataDir(), 'transcripts-unfinished.json'),
     // the spoken language picked (with none, the computer's own or English only), read on each chunk so the footer's picker counts at once
     spoken: spokenFor,
     // reading a saved recording needs afconvert, so only a Mac can leave the transcript for afterwards

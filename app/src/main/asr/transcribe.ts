@@ -148,12 +148,15 @@ export function createTranscriber(o: Opts): Transcribe {
   // pause by itself, and a side that still comes back thin is cut once more
   type Said = Awaited<ReturnType<typeof call>>
   const readThin = async (read: (x: Chunk) => Promise<Said>, x: Chunk, cuts: number): Promise<Said[]> => {
-    const whole = await read(x)
+    const answer = await read(x)
+    // the same few words over and over is whisper lost, not speech: nothing of it is kept
+    const whole = answer.text.trim() && isGarbled(answer.text) ? { ...answer, lines: [], text: '' } : answer
     const ms = x.samples.length / 16
     if (!cuts || ms < MIN_SPLIT_MS || letters(whole.text) >= (ms / 1000) * FEW_LETTERS_PER_S) return [whole]
     const cut = longestPause(x.samples)
     if (!cut) return [whole]
-    const halves = [...await readThin(read, { ...x, samples: x.samples.slice(0, cut) }, cuts - 1), ...await readThin(read, { ...x, startMs: x.startMs + cut / 16, samples: x.samples.slice(cut) }, cuts - 1)]
+    const half = { ...x, ...(whole.lines.some((l) => isSilenceGuess(l.text)) ? {} : { clearMs: 0 }) }
+    const halves = [...await readThin(read, { ...half, samples: x.samples.slice(0, cut) }, cuts - 1), ...await readThin(read, { ...half, startMs: x.startMs + cut / 16, samples: x.samples.slice(cut) }, cuts - 1)]
     return letters(halves.map((h) => h.text).join('')) > letters(whole.text) * 1.1 ? halves : [whole]
   }
 

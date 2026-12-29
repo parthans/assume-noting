@@ -40,7 +40,7 @@ export function threeWay(o: { guess(c: Chunk): Promise<Heard | undefined>; engli
   const last: Partial<Record<Chunk['track'], Heard>> = {}
   return async (c, opt) => {
     const short = c.samples.length / 16 < MIN_GUESS_MS
-    const heard = (short ? last[c.track] : undefined) ?? await o.guess(c) ?? last[c.track]
+    const heard = (short ? last[c.track] : undefined) ?? await o.guess(c).catch((e) => { console.error('telling the language failed', e); return undefined }) ?? last[c.track]
     if (heard && !short) last[c.track] = heard
     return heard === 'en' ? o.english(c, opt) : heard === 'mr' && o.marathi ? o.marathi(c, opt) : o.hindi(c, opt)
   }

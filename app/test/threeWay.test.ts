@@ -28,3 +28,8 @@ it('only for Auto with the standard model there', () => {
   expect(threeWayModels(m, 'hi', () => true)).toBeUndefined()
   expect(threeWayModels(m, 'multi', () => false)).toBeUndefined()
 })
+
+it('a language that cannot be told does not lose the chunk', async () => {
+  const t = threeWay({ guess: async () => { throw new Error('gone') }, english: says('e'), hindi: says('h') })
+  expect((await t(chunk(5)))[0]!.text).toBe('h')
+})

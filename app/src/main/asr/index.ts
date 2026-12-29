@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from 'node:fs'
 import { onCaptureStart, recordingFinished, type TranscribeWarn } from '../capture'
 import { onMeetingStart, onMeetingStop } from '../meeting'
 import { isFake } from '../paths'
@@ -87,6 +88,11 @@ type SessionStore = Pick<Store, 'updateMeeting'> & Partial<Pick<Store, 'segments
 /** how a transcription from the saved recording ended; failed: the transcript there was is kept */
 export type AgainResult = 'done' | 'failed' | 'no-audio' | 'no-model' | 'recording'
 let fromAudio: ((id: string) => Promise<AgainResult>) | undefined
+let readsAgain: (id: string) => boolean = () => false
+/** the app is going: a reading cut short now is not saved, and is taken up again next time */
+let quitting = false
+/** a reading that never finishes (it takes the app down with it, say) is given up after this many starts */
+const MAX_STARTS = 3
 /** meetings being transcribed from their recording, with how far along (0 to 1) */
 const progress = new Map<string, number>()
 export const transcriptProgress = (id: string): number | null => progress.get(id) ?? null
@@ -171,6 +177,8 @@ export function hookTranscription(p: {
   extraWaitMs?: number
   /** trouble to show the person (once per meeting each) */
   warn: (code: TranscribeWarn) => void
+  /** where the meetings still being read from their recording are noted, to take up after a quit or crash */
+  pendingFile?: string
   /** where whisper-server keeps its pid, so a later start can clean up after a crash */
   pidFile?: string
   /** for tests; heard(language, chars, locked) says what language a chunk was in */
@@ -241,10 +249,14 @@ export function hookTranscription(p: {
             extra.push(srv); running.add(srv)
             return srv
           }
-          const forced = (srv: WhisperServer, language: string) => createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, splitThin: true, url: () => srv.url(), recover: recoverer(srv), language: () => language,
+          // like the main model, these stand back while a meeting is being transcribed live
+          const clearUrl = async (srv: WhisperServer) => { await clearOfLive(); return srv.url() }
+          const forced = (srv: WhisperServer, language: string) => createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, splitThin: true, url: () => clearUrl(srv), recover: recoverer(srv), language: () => language,
             onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf })
           const guess = serve(three.guess)
-          transcribe = threeWay({ guess: async (c) => guessLanguage(await guess.url(), c), english: forced(guess, 'en'), hindi: main,
+          // a guess that fails is asked once more of a server brought back
+          const ask = async (c: Chunk) => { try { return await guessLanguage(await clearUrl(guess), c) } catch { await recoverer(guess)('gone'); return guessLanguage(await clearUrl(guess), c) } }
+          transcribe = threeWay({ guess: ask, english: forced(guess, 'en'), hindi: main,
             ...(three.marathi ? { marathi: forced(serve(three.marathi), 'mr') } : {}) })
         }
       }
@@ -259,6 +271,7 @@ export function hookTranscription(p: {
       const pipeline = createPipeline({ meetingId: id, transcribe, save: (segs) => { found.push(...segs) }, emit: () => {}, onWarn: (w) => { if (w === 'transcribe-failed') broke = true },
         nameOf, respell: (t) => { const m = p.store.meeting?.(id); return m ? respell(t, meetingWords(m)) : t }, holdMs: p.holdMs, extraWaitMs: p.extraWaitMs })
       await feedPipeline(tracks, pipeline, say)
+      if (quitting) return 'failed'
       // a partly read recording never replaces a transcript; with none there yet, what was read is better than nothing
       if (old.length ? broke || !found.length : broke && !found.length) return 'failed'
       if (broke) p.warn('transcribe-failed')
@@ -284,8 +297,21 @@ export function hookTranscription(p: {
       for (const srv of extra) void srv.stop().finally(() => running.delete(srv)).catch((e) => console.error('stopping whisper-server failed', e))
       say(null) }
   }
+  quitting = false
+  readsAgain = (id) => !!p.audioOf && !isFake() && !!threeWayModels(p.modelPath(id), spokenNow(id))
+  const pendingRead = (): Record<string, number> => { try { return p.pendingFile ? JSON.parse(readFileSync(p.pendingFile, 'utf8')) : {} } catch { return {} } }
+  const pendingWrite = (id: string, starts: number | null) => {
+    if (!p.pendingFile) return
+    const all = pendingRead()
+    if (starts === null) delete all[id]; else all[id] = starts
+    try { writeFileSync(p.pendingFile, JSON.stringify(all)) } catch (e) { console.error('noting an unfinished transcript failed', e) }
+  }
   fromAudio = (id) => {
-    const run = line.then(() => readRecording(id))
+    pendingWrite(id, pendingRead()[id] ?? 0)
+    const run = line.then(async () => {
+      pendingWrite(id, (pendingRead()[id] ?? 0) + 1)
+      try { return await readRecording(id) } finally { if (!quitting) pendingWrite(id, null) }
+    })
     line = run.catch(() => {})
     return run
   }
@@ -335,6 +361,12 @@ export function hookTranscription(p: {
     if (s.speech) s.pipeline?.setQuickReads(false)
     sessions.set(id, s)
     return s
+  }
+
+  // readings the last run did not finish (quit or crashed while writing a meeting up)
+  for (const [id, starts] of Object.entries(pendingRead())) {
+    if (starts >= MAX_STARTS) pendingWrite(id, null)
+    else void transcribeAgain(id).then((r) => { if (r === 'done') p.refresh?.(id) })
   }
 
   const offStart = (p.onStart ?? onMeetingStart)((m) => { open(m.id) })
@@ -395,7 +427,13 @@ function sweepEcho(id: string, s: Session) {
 /** After the recorder is done (no more audio coming), the pipeline finishes what it has, then echoes are swept */
 function finishSession(id: string, s: Session, audioDone: () => Promise<void> = () => Promise.resolve(), store?: SessionStore): Promise<void> {
   s.store ??= store
-  s.done ??= audioDone().then(async () => { if (s.deferred) await fromAudio?.(id); else await s.pipeline?.finish() }).then(() => sweepEcho(id, s)).catch((e) => console.error('finishing the transcript failed', e)).finally(() => {
+  s.done ??= audioDone().then(async () => {
+    if (s.deferred) { await fromAudio?.(id); return sweepEcho(id, s) }
+    await s.pipeline?.finish()
+    sweepEcho(id, s)
+    // live words on Auto come from one mixed model: the saved transcript is read again from the recording, each language by its own
+    if (s.pipeline && readsAgain(id)) { s.pipeline = null; heard.delete(id); await fromAudio?.(id) }
+  }).catch((e) => console.error('finishing the transcript failed', e)).finally(() => {
     // the meeting's main language is kept with it, for notes written later (after a restart too)
     const lang = meetingLanguage(id)
     if (lang) { try { s.store?.updateMeeting(id, { language: lang }) } catch (e) { console.error('saving the language failed', e) } }
@@ -427,4 +465,4 @@ export async function settleTranscription(capMs = 20_000): Promise<void> {
 }
 
 /** Quitting: whisper-server goes with the app */
-export function stopTranscriptionServer() { for (const s of running) s.kill(); clearTimeout(idleTimer); server?.kill(); server = undefined; serverKey = undefined }
+export function stopTranscriptionServer() { quitting = true; for (const s of running) s.kill(); clearTimeout(idleTimer); server?.kill(); server = undefined; serverKey = undefined }
