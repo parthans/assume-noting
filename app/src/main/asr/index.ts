@@ -89,6 +89,9 @@ type SessionStore = Pick<Store, 'updateMeeting'> & Partial<Pick<Store, 'segments
 export type AgainResult = 'done' | 'failed' | 'no-audio' | 'no-model' | 'recording'
 let fromAudio: ((id: string) => Promise<AgainResult>) | undefined
 let readsAgain: (id: string) => boolean = () => false
+let resume: () => void = () => {}
+/** takes up the readings the last run did not finish: it quit or crashed while recording or writing a meeting up */
+export const resumeTranscripts = (): void => resume()
 /** the app is going: a reading cut short now is not saved, and is taken up again next time */
 let quitting = false
 /** a reading that never finishes (it takes the app down with it, say) is given up after this many starts */
@@ -310,7 +313,10 @@ export function hookTranscription(p: {
     pendingWrite(id, pendingRead()[id] ?? 0)
     const run = line.then(async () => {
       pendingWrite(id, (pendingRead()[id] ?? 0) + 1)
-      try { return await readRecording(id) } finally { if (!quitting) pendingWrite(id, null) }
+      const result = await readRecording(id).catch((e) => { if (!quitting) pendingWrite(id, null); throw e })
+      // without a model yet there is nothing done: it stays for the next launch
+      if (!quitting && result !== 'no-model') pendingWrite(id, null)
+      return result
     })
     line = run.catch(() => {})
     return run
@@ -349,6 +355,8 @@ export function hookTranscription(p: {
         setTimeout(() => warnOnce('no-speech-model'), NO_MODEL_NOTE_DELAY_MS)
       }
     }
+    // noted from the start, so a crash during the call still gets it written up at the next launch
+    if (deferred || readsAgain(id)) pendingWrite(id, pendingRead()[id] ?? 0)
     const s: Session = {
       store: p.store, refresh: p.refresh, deferred, speech: deferred ? null : speechLocaleFor(id), priorLines: new Set(p.store.segments?.(id).map((s) => s.id) ?? []),
       pipeline: transcribe ? createPipeline({ meetingId: id, transcribe, save: (segs) => {
@@ -363,10 +371,12 @@ export function hookTranscription(p: {
     return s
   }
 
-  // readings the last run did not finish (quit or crashed while writing a meeting up)
-  for (const [id, starts] of Object.entries(pendingRead())) {
-    if (starts >= MAX_STARTS) pendingWrite(id, null)
-    else void transcribeAgain(id).then((r) => { if (r === 'done') p.refresh?.(id) })
+  // called by the app once interrupted recordings are repaired and the models are ready
+  resume = () => {
+    for (const [id, starts] of Object.entries(pendingRead())) {
+      if (starts >= MAX_STARTS) pendingWrite(id, null)
+      else if (!sessions.has(id)) void transcribeAgain(id).then((r) => { if (r === 'done') p.refresh?.(id) })
+    }
   }
 
   const offStart = (p.onStart ?? onMeetingStart)((m) => { open(m.id) })

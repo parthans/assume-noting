@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { hookTranscription, transcribeAgain, transcriptFinished, transcriptProgress, liveOff } from '../src/main/asr'
+import { hookTranscription, resumeTranscripts, transcribeAgain, transcriptFinished, transcriptProgress, liveOff } from '../src/main/asr'
 import { levelled } from '../src/main/asr/fromAudio'
 import { liveTranscriptOn } from '../src/main/settings'
 import type { Meeting } from '../src/main/store'
@@ -110,6 +110,7 @@ async function kept(o: { pending?: Record<string, number>; spoken?: 'multi' | 'e
 
 it('a reading the last run did not finish is taken up at the next start, and forgotten once done', async () => {
   const h = await kept({ pending: { m: 1 } })
+  resumeTranscripts()
   await transcriptFinished('m')
   expect(h.added).toEqual(['read from the recording'])
   expect(h.noted()).toEqual({})
@@ -117,6 +118,7 @@ it('a reading the last run did not finish is taken up at the next start, and for
 
 it('a reading that has been started three times is given up', async () => {
   const h = await kept({ pending: { m: 3 } })
+  resumeTranscripts()
   await transcriptFinished('m')
   expect(h.added).toEqual([])
   expect(h.noted()).toEqual({})
@@ -155,4 +157,10 @@ it('keeps nothing made up by reading a thin piece in halves, and no loops', asyn
     const lines = await createTranscriber({ url: async () => 'http://x', language: () => 'en', splitThin: true, fetchFn })({ track: 'them', startMs: 0, samples, clearMs: 5000 })
     expect(lines.map((l) => l.text)).not.toContain(bad)
   }
+})
+
+it('a call recorded without live words is noted from its start, so a crash during it is made up for', async () => {
+  const h = await kept({ live: false })
+  h.start()
+  expect(h.noted()).toEqual({ m: 0 })
 })
