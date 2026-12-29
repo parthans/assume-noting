@@ -228,22 +228,24 @@ export function hookTranscription(p: {
       if (p.transcriber) { const f = p.transcriber; transcribe = async (c, o) => f(c, hear, o) }
       else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow(id)))
       else {
-        const run = createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, url: async () => { await clearOfLive(); return serverFor(model!, p.pidFile, p.server).url() },
+        const run = createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, splitThin: true, url: async () => { await clearOfLive(); return serverFor(model!, p.pidFile, p.server).url() },
           onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf, language: () => whisperLanguage(spokenNow(id)), among: () => autoLanguages(model, spokenNow(id)) })
         // a meeting that started meanwhile may have taken the server for its own model: once more when it is over
         const main: Transcribe = async (c, o) => { try { return await run(c, o) } catch { await clearOfLive(); return run(c, o) } }
         transcribe = main
         const three = threeWayModels(model, spokenNow(id))
         if (three) {
-          // two more servers for as long as this recording is read, then gone
-          const [guess, marathi] = [three.guess, three.marathi].map((m) => {
+          // extra servers for as long as this recording is read, then gone
+          const serve = (m: string) => {
             const srv = p.server ? p.server(m) : createWhisperServer({ binary: whisperServerPath(), model: m, vadModel: vadModelPath(), pidFile: p.pidFile && `${p.pidFile}.${extra.length}` })
             extra.push(srv); running.add(srv)
             return srv
-          }) as [WhisperServer, WhisperServer]
-          transcribe = threeWay({ guess: async (c) => guessLanguage(await guess.url(), c), hindi: main,
-            marathi: createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, url: () => marathi.url(), recover: recoverer(marathi), language: () => 'mr',
-              onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf }) })
+          }
+          const forced = (srv: WhisperServer, language: string) => createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, splitThin: true, url: () => srv.url(), recover: recoverer(srv), language: () => language,
+            onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf })
+          const guess = serve(three.guess)
+          transcribe = threeWay({ guess: async (c) => guessLanguage(await guess.url(), c), english: forced(guess, 'en'), hindi: main,
+            ...(three.marathi ? { marathi: forced(serve(three.marathi), 'mr') } : {}) })
         }
       }
       let broke = false

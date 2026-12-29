@@ -70,3 +70,20 @@ it('a quiet voice is made louder, room noise and a loud voice are left alone', (
   const loud = joined(hiss(20, 3), tone(20000), hiss(20, 3))
   expect(loudness(levelled(loud).subarray(48000, 64000))).toBeCloseTo(loudness(loud.subarray(48000, 64000)), 0)
 })
+
+it('reads a thin piece again in halves when one language is set for a saved recording', async () => {
+  const { createTranscriber } = await import('../src/main/asr/transcribe')
+  // two stretches of sound with a long pause between: the whole comes back empty, each half is heard
+  const samples = new Float32Array(16000 * 12)
+  for (let i = 0; i < samples.length; i++) if (i < 16000 * 5 || i > 16000 * 7) samples[i] = i % 2 ? 0.2 : -0.2
+  let asked = 0
+  const fetchFn = (async (_u: string, o: { body: FormData }) => {
+    const whole = (o.body.get('file') as Blob).size > 16000 * 2 * 10
+    asked++
+    return { ok: true, json: async () => ({ segments: whole ? [] : [{ text: 'we will send the notes on friday', start: 0, end: 4 }] }) }
+  }) as unknown as typeof fetch
+  const read = (splitThin: boolean) => createTranscriber({ url: async () => 'http://x', language: () => 'en', splitThin, fetchFn })({ track: 'them', startMs: 0, samples })
+  expect(await read(false)).toHaveLength(0)
+  expect((await read(true)).length).toBeGreaterThan(1)
+  expect(asked).toBeGreaterThan(3)
+})

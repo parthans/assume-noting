@@ -58,6 +58,8 @@ type Opts = {
   /** detect afresh on every chunk among these (whisper codes) and never lock: people who switch language as they talk.
    *  A chunk heard in any other language is read again in the first. */
   among?: () => readonly string[] | undefined
+  /** with one language set, too: read a thin piece again in halves. For saved recordings, where time matters less than words */
+  splitThin?: boolean
 }
 
 /** a chunk takes well under its own length to transcribe: 4 times that (at least 30 s) means the server hung */
@@ -142,13 +144,27 @@ export function createTranscriber(o: Opts): Transcribe {
     return { lines, text: lines.map((l) => l.text).join(' '), language: body.detected_language ?? body.language ?? 'auto', prob: body.detected_language_probability ?? 0 }
   }
 
+  // a piece that came back thin (two languages in it, or a long quiet stretch that hid the speech): each side of the longest
+  // pause by itself, and a side that still comes back thin is cut once more
+  type Said = Awaited<ReturnType<typeof call>>
+  const readThin = async (read: (x: Chunk) => Promise<Said>, x: Chunk, cuts: number): Promise<Said[]> => {
+    const whole = await read(x)
+    const ms = x.samples.length / 16
+    if (!cuts || ms < MIN_SPLIT_MS || letters(whole.text) >= (ms / 1000) * FEW_LETTERS_PER_S) return [whole]
+    const cut = longestPause(x.samples)
+    if (!cut) return [whole]
+    const halves = [...await readThin(read, { ...x, samples: x.samples.slice(0, cut) }, cuts - 1), ...await readThin(read, { ...x, startMs: x.startMs + cut / 16, samples: x.samples.slice(cut) }, cuts - 1)]
+    return letters(halves.map((h) => h.text).join('')) > letters(whole.text) * 1.1 ? halves : [whole]
+  }
+
   return async (c, opt) => {
     const forced = o.language?.()
     if (forced) {
-      // the person said which language it is: nothing to detect, lock or look at again
-      const r = await call(c, forced, !!opt?.partial, false)
-      if (!opt?.partial && r.text.trim() && !isGarbled(r.text)) o.onLanguage?.(c.track, languageName(forced), r.text.length, true)
-      return r.lines
+      // the person said which language it is: nothing to detect or lock
+      const read = (x: Chunk) => call(x, forced, !!opt?.partial, false)
+      const parts = o.splitThin && !opt?.partial ? await readThin(read, c, MAX_CUTS) : [await read(c)]
+      if (!opt?.partial) for (const r of parts) if (r.text.trim() && !isGarbled(r.text)) o.onLanguage?.(c.track, languageName(forced), r.text.length, true)
+      return parts.flatMap((r) => r.lines)
     }
     const among = o.among?.()
     if (among?.length) {
@@ -157,18 +173,8 @@ export function createTranscriber(o: Opts): Transcribe {
         if (!r.text.trim() || r.language === 'auto' || among.some((l) => l === r.language || languageName(l) === r.language)) return r
         return { ...(await call(x, among[0], !!opt?.partial, false)), language: languageName(among[0]) }
       }
-      // the language changed inside a chunk and only one of the two was written down: each side of the longest pause by itself,
-      // and a side that still comes back thin is cut once more (two changes in one chunk)
-      const readThin = async (x: Chunk, cuts: number): Promise<Array<Awaited<ReturnType<typeof read>>>> => {
-        const whole = await read(x)
-        const ms = x.samples.length / 16
-        if (!cuts || ms < MIN_SPLIT_MS || letters(whole.text) >= (ms / 1000) * FEW_LETTERS_PER_S) return [whole]
-        const cut = longestPause(x.samples)
-        if (!cut) return [whole]
-        const halves = [...await readThin({ ...x, samples: x.samples.slice(0, cut) }, cuts - 1), ...await readThin({ ...x, startMs: x.startMs + cut / 16, samples: x.samples.slice(cut) }, cuts - 1)]
-        return letters(halves.map((h) => h.text).join('')) > letters(whole.text) * 1.1 ? halves : [whole]
-      }
-      const parts = opt?.partial ? [await read(c)] : await readThin(c, MAX_CUTS)
+      // the language changed inside a chunk and only one of the two was written down: read in halves
+      const parts = opt?.partial ? [await read(c)] : await readThin(read, c, MAX_CUTS)
       if (!opt?.partial) for (const r of parts) if (r.language !== 'auto' && r.text.trim() && !isGarbled(r.text)) o.onLanguage?.(c.track, r.language, r.text.length, true)
       return parts.flatMap((r) => r.lines)
     }

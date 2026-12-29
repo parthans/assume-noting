@@ -1,7 +1,8 @@
 /**
  * Auto, when reading a saved recording: Hindi, English and Marathi. Each Indian model is deaf to the other's language (the
  * Hinglish one writes Marathi as Hindi, the Marathi one the reverse), so the app's standard model says which language each
- * chunk is in, and that language's model reads it.
+ * chunk is in, and that language's model reads it. English is read by the standard model itself: the Hinglish one hears
+ * accented English as Hindi and writes it in Hindi script.
  */
 import { existsSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
@@ -16,11 +17,11 @@ const MIN_GUESS_MS = 3000
 
 export type Heard = 'hi' | 'mr' | 'en'
 
-/** the models to guess with and to read Marathi with, when Auto has all three next to each other */
-export function threeWayModels(model: string | undefined, spoken: Spoken, exists: (p: string) => boolean = existsSync): { guess: string; marathi: string } | undefined {
+/** the model to guess with (it reads English too) and, when it is there, the one to read Marathi with */
+export function threeWayModels(model: string | undefined, spoken: Spoken, exists: (p: string) => boolean = existsSync): { guess: string; marathi?: string } | undefined {
   if (spoken !== 'multi' || !model || basename(model) !== LANGUAGE_MODELS.multi) return undefined
   const guess = join(dirname(model), STANDARD), marathi = join(dirname(model), LANGUAGE_MODELS.mr!)
-  return exists(guess) && exists(marathi) ? { guess, marathi } : undefined
+  return exists(guess) ? { guess, ...(exists(marathi) ? { marathi } : {}) } : undefined
 }
 
 /** asks a whisper-server which of the three a chunk is in; undefined when it can't say */
@@ -35,12 +36,12 @@ export async function guessLanguage(url: string, c: Chunk, fetchFn: typeof fetch
   return best[1] > 0 ? best[0] : undefined
 }
 
-export function threeWay(o: { guess(c: Chunk): Promise<Heard | undefined>; hindi: Transcribe; marathi: Transcribe }): Transcribe {
+export function threeWay(o: { guess(c: Chunk): Promise<Heard | undefined>; english: Transcribe; hindi: Transcribe; marathi?: Transcribe }): Transcribe {
   const last: Partial<Record<Chunk['track'], Heard>> = {}
   return async (c, opt) => {
     const short = c.samples.length / 16 < MIN_GUESS_MS
     const heard = (short ? last[c.track] : undefined) ?? await o.guess(c) ?? last[c.track]
     if (heard && !short) last[c.track] = heard
-    return heard === 'mr' ? o.marathi(c, opt) : o.hindi(c, opt)
+    return heard === 'en' ? o.english(c, opt) : heard === 'mr' && o.marathi ? o.marathi(c, opt) : o.hindi(c, opt)
   }
 }
