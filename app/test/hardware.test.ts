@@ -41,3 +41,8 @@ describe('processor cores', () => {
     expect(toHardware({ ...sys, cores: 8 }).cores).toBeUndefined()
   })
 })
+
+it('an Intel Mac has no shared fast memory: the processor alone', () => {
+  const hw = toHardware({ platform: 'darwin', arch: 'x64', cpuModel: 'Intel Core i7', totalRamBytes: 16e9, freeDiskGB: 100 })
+  expect(hw.gpu).toEqual({ kind: 'none', name: '', vramGB: 0 })
+})

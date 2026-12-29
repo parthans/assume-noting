@@ -14,14 +14,15 @@ export type GpuProbe = { gpuType: string | false; vramTotalGB: number; unifiedGB
  */
 export function toHardware(sys: SysInfo, probe?: GpuProbe | null): Hardware {
   const mac = sys.platform === 'darwin'
-  const kind = mac ? 'unified' : !probe?.gpuType ? 'none' : probe.unifiedGB > 0 ? 'unified' : 'discrete'
+  // an Intel Mac has no shared fast memory to count on: the processor alone, so it is offered models it can run
+  const kind = mac ? (sys.arch === 'x64' ? 'none' : 'unified') : !probe?.gpuType ? 'none' : probe.unifiedGB > 0 ? 'unified' : 'discrete'
   return {
     os: sys.platform as OS,
     arch: sys.arch,
     cpuModel: sys.cpuModel,
     totalRamGB: Math.round((sys.totalRamBytes / 1e9) * 10) / 10,
     freeDiskGB: Math.round(sys.freeDiskGB * 10) / 10,
-    gpu: mac ? { kind, name: sys.cpuModel, vramGB: 0 }
+    gpu: mac ? { kind, name: kind === 'none' ? '' : sys.cpuModel, vramGB: 0 }
       : { kind, name: kind === 'none' ? '' : probe?.gpuNames[0] ?? '', vramGB: kind === 'none' ? 0 : Math.round((probe?.vramTotalGB ?? 0) * 10) / 10 },
     ...(!mac && sys.cores ? { cores: sys.cores } : {}),
   }
