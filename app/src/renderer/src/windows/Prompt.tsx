@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import type { PromptView } from '../../../shared/types'
+import type { Spoken } from '../../../shared/spoken'
 import { Logo } from '../components/Logo'
 import { t } from '../../../shared/i18n'
 import macIcon from '../../../../build/icon.png'
@@ -11,6 +12,7 @@ export function Prompt() {
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [countdown, setCountdown] = useState(0)
+  const [picked, setPicked] = useState<Spoken>()
   useEffect(() => { void window.yogurt.prompt.state().then(setView) }, [])
   useEffect(() => {
     if (view?.kind !== 'start' || hovered || focused) return
@@ -22,6 +24,9 @@ export function Prompt() {
   if (!view) return <div className="h-full bg-bg" />
 
   const start = view.kind === 'start'
+  const spoken: Spoken = picked ?? (view.kind === 'start' ? view.spoken : undefined) ?? 'multi'
+  const languages: [Spoken, string][] = [['multi', 'Auto'], ['en', 'English'], ['hi', 'Hindi'], ['mr', 'Marathi']]
+  if (!languages.some(([code]) => code === spoken)) languages.push([spoken, spoken.toUpperCase()])
   const name = start && view.app ? t('{app} call', { app: view.app }) : view.title || t('Meeting')
   return (
     <div data-testid="prompt" data-kind={view.kind} data-paused={hovered || focused} className="call-prompt"
@@ -37,7 +42,7 @@ export function Prompt() {
       </div>
       <div className="call-prompt-actions">
         {start ? (
-          <button data-testid="prompt-take-notes" className="workspace-button" onClick={() => window.yogurt.prompt.act('take-notes')}>
+          <button data-testid="prompt-take-notes" className="workspace-button" onClick={() => window.yogurt.prompt.act('take-notes', spoken)}>
             {t('Start recording')}
           </button>
         ) : (
@@ -55,6 +60,13 @@ export function Prompt() {
         <button data-testid="prompt-close" aria-label={t('Not now')} className="call-prompt-close" onClick={() => window.yogurt.prompt.act('close')}>
           <X size={16} strokeWidth={1.5} aria-hidden="true" />
         </button>
+      )}
+      {start && (
+        <div data-testid="prompt-languages" className="call-prompt-languages" role="group" aria-label="Language of this call">
+          {languages.map(([code, label]) => (
+            <button key={code} data-testid={`prompt-language-${code}`} aria-pressed={spoken === code} onClick={() => setPicked(code)}>{label}</button>
+          ))}
+        </div>
       )}
     </div>
   )

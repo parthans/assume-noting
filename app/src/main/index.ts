@@ -17,6 +17,7 @@ import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isFake, userDataDir } from './paths'
 import { logToFile } from './log'
+import type { Spoken } from '../shared/spoken'
 import { cloudSetting, loadSettings, localeOf, notesLanguageSetting, notesStyleSetting, recordingReminderOn, liveTranscriptOn, spokenSetting, stopsWhenCallEnds, updateSettings } from './settings'
 import { CALL_GONE_MS, useCallApps } from './detect'
 import { systemLocale } from './locale'
@@ -271,6 +272,15 @@ let storeRef: Store | undefined
 let indexerRef: { schedule(): Promise<unknown> } | undefined
 
 /** Notice calls, offer to take notes, stop when the call ends (or ask, with that setting off). Starts nothing without a click. */
+// the language picked on the call card holds for that meeting only; picking one in Settings or a note takes over again
+const picks = new Map<string, Spoken>()
+let nextPick: Spoken | undefined
+const settingSpoken = (): Spoken => spokenSetting(loadSettings(join(userDataDir(), 'settings.json')), systemLocale())
+const spokenFor = (id?: string): Spoken => (id ? picks.get(id) : undefined) ?? settingSpoken()
+
+// registered as the app loads, ahead of transcription's own listener, so the pick is there when it sets up
+onMeetingStart((meeting) => { if (nextPick) picks.set(meeting.id, nextPick); nextPick = undefined })
+
 function startDetection() {
   if (isFake()) setHelper(fakeHelper)
   const signals = createSignals({ helper: runHelper, events: upcoming })
@@ -287,8 +297,10 @@ function startDetection() {
   })
   onMeetingStop(() => watcher.cleared())
   const prompts = createPrompts({
+    // Auto, unless Settings has a language the card does not list
+    defaultSpoken: () => { const s = settingSpoken(); return ['multi', 'en', 'hi', 'mr'].includes(s) ? 'multi' : s },
     windowVisible: () => !!win && win.isVisible() && !win.isMinimized(),
-    takeNotes: (p) => begin({ title: p.title || t('{app} call', { app: p.app ?? '' }).trim(), event: p.event, app: p.app }),
+    takeNotes: (p, spoken) => { nextPick = spoken; begin({ title: p.title || t('{app} call', { app: p.app ?? '' }).trim(), event: p.event, app: p.app }); nextPick = undefined },
     stop: (id) => { stopMeeting(id) },
     dismissed: (key) => watcher.dismiss(key),
     keepGoing: () => watcher.keepGoing(),
@@ -471,7 +483,7 @@ app.whenReady().then(() => {
       return true
     },
     slowStartMs: isFake() ? Number(process.env.YOGURT_FAKE_BOOT_MS ?? 0) : 0,
-    onSpoken: () => spokenChanged(),
+    onSpoken: () => { picks.clear(); spokenChanged() },
   })
   // Music and Spotify pause while a meeting records, and play again after
   const media = createMedia({ helper: runHelper })
@@ -514,7 +526,7 @@ app.whenReady().then(() => {
   })
   // Windows and Linux: whisper left the graphics card in a meeting, so the speed check (timed with it) runs again next start
   onWhisperGpuOff(() => speedStore(speedFile()).forget())
-  hookTranscription({ store, modelPath: () => modelForLanguage(setup.installed()?.asr, spokenSetting(loadSettings(settingsFile), systemLocale())), send: (seg) => {
+  hookTranscription({ store, modelPath: (id?: string) => modelForLanguage(setup.installed()?.asr, spokenFor(id)), send: (seg) => {
     const order = seg.track === 'them' && seg.speaker ? store.speakerOrder(seg.meetingId, seg.speaker) : []
     const colored = { ...seg, speakerColor: speakerColor(seg.track, seg.speaker, order) }
     win?.webContents.send('transcript:segment', colored); sendWidgetTranscript('transcript:segment', colored)
@@ -524,9 +536,9 @@ app.whenReady().then(() => {
     sendPartial: (part) => { win?.webContents.send('transcript:partial', part); sendWidgetTranscript('transcript:partial', part) },
     warn: (code) => tell({ t: 'warn', code }), pidFile: join(userDataDir(), 'whisper-server.pid'),
     // the spoken language picked (with none, the computer's own or English only), read on each chunk so the footer's picker counts at once
-    spoken: () => spokenSetting(loadSettings(settingsFile), systemLocale()),
+    spoken: spokenFor,
     // reading a saved recording needs afconvert, so only a Mac can leave the transcript for afterwards
-    live: () => process.platform !== 'darwin' || liveTranscriptOn(loadSettings(settingsFile), systemLocale()),
+    live: (id?: string) => process.platform !== 'darwin' || liveTranscriptOn({ ...loadSettings(settingsFile), spoken: spokenFor(id) }, systemLocale()),
     audioOf: async (id) => {
       await recordingSettled(id)
       const dir = join(userDataDir(), 'meetings', id), exts = audioExts(process.platform, isFake())

@@ -32,7 +32,7 @@ beforeEach(async () => {
 afterEach(() => { prompts.hide(); vi.unstubAllEnvs() })
 it('keeps the start offer in one compact row without changing the stop confirmation size', () => {
   prompts.offer({key:'call',app:'Zoom',title:'Design review'} as any)
-  expect(state.windows[0].options).toMatchObject({width:381,height:60,focusable:false,backgroundColor:'#FFFFFF'})
+  expect(state.windows[0].options).toMatchObject({width:381,height:98,focusable:false,backgroundColor:'#FFFFFF'})
   prompts.askStop({id:'meeting',title:'Design review'} as any)
   expect(state.windows[1].options).toMatchObject({width:380,height:128})
 })

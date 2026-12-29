@@ -48,7 +48,7 @@ function speechOff(s: Session, why: string) {
 let speechLocales: SpeechLocales = { available: false, supported: [], installed: [] }
 let speechDeps: { ui: () => string; last: () => string | null; install: (locale: string) => Promise<boolean> } | undefined
 /** the spoken language picked (English only, Multi-language or one of the others), read each time it matters */
-let spokenNow: () => Spoken = () => 'en'
+let spokenNow: (meetingId?: string) => Spoken = () => 'en'
 const installing = new Set<string>()
 /**
  * The locale Apple's speech listens in for a new meeting, or null for whisper only. A wanted locale whose model is not on the
@@ -58,13 +58,13 @@ const decided = new Map<string, string | null>()
 export function speechLocaleFor(meetingId?: string): string | null {
   // one decision per meeting, whichever of the recorder and the transcription asks first
   if (meetingId && decided.has(meetingId)) return decided.get(meetingId)!
-  const out = decide()
+  const out = decide(meetingId)
   if (meetingId) { decided.set(meetingId, out); if (decided.size > 50) decided.delete(decided.keys().next().value!) }
   return out
 }
-function decide(): string | null {
+function decide(meetingId?: string): string | null {
   if (!speechDeps || !speechLocales.available) return null
-  const wanted = wantedSpeechLocale({ spoken: spokenNow(), supported: speechLocales.supported, last: speechDeps.last(), ui: speechDeps.ui() })
+  const wanted = wantedSpeechLocale({ spoken: spokenNow(meetingId), supported: speechLocales.supported, last: speechDeps.last(), ui: speechDeps.ui() })
   if (!wanted) return null
   if (speechLocales.installed.includes(wanted)) return wanted
   if (!installing.has(wanted)) {
@@ -79,8 +79,7 @@ function decide(): string | null {
  * switched to one language whose Apple speech listens in another gets whisper's quick readings back instead.
  */
 export function spokenChanged() {
-  const spoken = spokenNow()
-  for (const s of sessions.values()) if (s.speech && !speechFits(spoken, s.speech)) speechOff(s, 'another spoken language was picked')
+  for (const [id, s] of sessions) if (s.speech && !speechFits(spokenNow(id), s.speech)) speechOff(s, 'another spoken language was picked')
 }
 /** segments and hideSegments: the echo sweep after the meeting (tests may leave them out) */
 type SessionStore = Pick<Store, 'updateMeeting'> & Partial<Pick<Store, 'segments' | 'hideSegments' | 'meeting'>>
@@ -161,7 +160,7 @@ const running = new Set<WhisperServer>()
 export function hookTranscription(p: {
   store: Pick<Store, 'addSegments' | 'updateMeeting'> & Partial<Pick<Store, 'segments' | 'hideSegments' | 'meeting' | 'deleteSegments'>>
   /** the speech model, once setup has it */
-  modelPath: () => string | undefined
+  modelPath: (meetingId?: string) => string | undefined
   send: (seg: Omit<Segment, 'id'>) => void
   /** saved echoes changed during recording or the final sweep: the window reads them again */
   refresh?: (meetingId: string) => void
@@ -186,9 +185,9 @@ export function hookTranscription(p: {
   /** Apple's on-device speech for the live words (macOS 26, Apple Silicon): where to ask what it can do, and the locale choices */
   speech?: { host: SpeechHost; binary: string; ui: () => string; last: () => string | null; locales?: () => Promise<SpeechLocales>; install?: (locale: string) => Promise<boolean> }
   /** the spoken language picked in Settings or the note (English only when left out) */
-  spoken?: () => Spoken
+  spoken?: (meetingId?: string) => Spoken
   /** words while recording; false: the saved recording is transcribed after the meeting (live when left out) */
-  live?: () => boolean
+  live?: (meetingId?: string) => boolean
   /** a meeting's saved recording, one file per side */
   audioOf?: (meetingId: string) => Promise<Partial<Record<Track, string>>>
   /** how far a transcription from the recording has got (null: over) */
@@ -212,7 +211,7 @@ export function hookTranscription(p: {
   const readRecording = async (id: string): Promise<AgainResult> => {
     const files = await p.audioOf?.(id) ?? {}
     if (!files.me && !files.them) return 'no-audio'
-    const model = p.modelPath()
+    const model = p.modelPath(id)
     if (!model && !p.transcriber && !isFake()) { p.warn('no-speech-model'); return 'no-model' }
     const say = (share: number | null) => { if (share === null) progress.delete(id); else progress.set(id, share); p.onProgress?.(id, share) }
     say(0)
@@ -227,14 +226,14 @@ export function hookTranscription(p: {
       const promptOf = () => { const m = p.store.meeting?.(id); return m ? whisperPrompt(meetingWords(m)) : '' }
       let transcribe: Transcribe
       if (p.transcriber) { const f = p.transcriber; transcribe = async (c, o) => f(c, hear, o) }
-      else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow()))
+      else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow(id)))
       else {
         const run = createTranscriber({ timeoutMs: REREAD_TIMEOUT_MS, url: async () => { await clearOfLive(); return serverFor(model!, p.pidFile, p.server).url() },
-          onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf, language: () => whisperLanguage(spokenNow()), among: () => autoLanguages(model, spokenNow()) })
+          onLanguage: (_t, lang, chars) => hear(lang, chars), prompt: promptOf, language: () => whisperLanguage(spokenNow(id)), among: () => autoLanguages(model, spokenNow(id)) })
         // a meeting that started meanwhile may have taken the server for its own model: once more when it is over
         const main: Transcribe = async (c, o) => { try { return await run(c, o) } catch { await clearOfLive(); return run(c, o) } }
         transcribe = main
-        const three = threeWayModels(model, spokenNow())
+        const three = threeWayModels(model, spokenNow(id))
         if (three) {
           // two more servers for as long as this recording is read, then gone
           const [guess, marathi] = [three.guess, three.marathi].map((m) => {
@@ -303,20 +302,20 @@ export function hookTranscription(p: {
       if (locked && s.speech && speechDisagrees(s.speech, lang)) speechOff(s, `whisper heard ${lang}, not ${s.speech}`)
     }
     const promptOf = () => { const m = p.store.meeting?.(id); return m ? whisperPrompt(meetingWords(m)) : '' }
-    const deferred = p.live?.() === false
+    const deferred = p.live?.(id) === false
     if (deferred) { /* the recording is read when the meeting is over */ }
     else if (p.transcriber) { const f = p.transcriber; transcribe = async (c, o) => f(c, (l, n, locked) => hear(l, n, locked), o) }
     // fake mode's stand-in is loaded only in fake mode, so it stays out of what real runs load
-    else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow()))
+    else if (isFake()) transcribe = async (c, o) => (await import('./fake')).fakeTranscribe(c, o, promptOf(), whisperLanguage(spokenNow(id)))
     else {
-      const model = p.modelPath()
+      const model = p.modelPath(id)
       if (model) {
         const srv = serverFor(model, p.pidFile, p.server)
         srv.resetBudget()
         // the model takes a few seconds to load: start now, so the first chunk does not wait for it
         srv.url().catch((e) => console.error('whisper-server did not start', e))
         transcribe = createTranscriber({ url: () => srv.url(), recover: recoverer(srv), onLanguage: (_t, lang, chars, locked) => hear(lang, chars, locked), prompt: promptOf,
-          language: () => whisperLanguage(spokenNow()), among: () => autoLanguages(model, spokenNow()) })
+          language: () => whisperLanguage(spokenNow(id)), among: () => autoLanguages(model, spokenNow(id)) })
       } else {
         console.warn('no speech model yet: this meeting is recorded but not transcribed')
         setTimeout(() => warnOnce('no-speech-model'), NO_MODEL_NOTE_DELAY_MS)

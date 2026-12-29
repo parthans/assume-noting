@@ -38,7 +38,7 @@ export type YogurtApi = {
   /** the "Take notes?" and "Stop recording?" card */
   prompt: {
     state(): Promise<PromptView | null>
-    act(action: PromptAction): void
+    act(action: PromptAction, spoken?: import('./spoken').Spoken): void
   }
   /** the small recording widget */
   widget: {
@@ -373,7 +373,7 @@ export type TranscriptPartial = { meetingId: string; track: 'me' | 'them'; start
 
 /** What the small card at the top right of the screen shows */
 export type PromptView =
-  | { kind: 'start'; key: string; app: string | null; /** the event's title; empty when there is none */ title: string }
+  | { kind: 'start'; key: string; app: string | null; /** the event's title; empty when there is none */ title: string; /** the language the card starts on */ spoken?: import('./spoken').Spoken }
   | { kind: 'stop'; meetingId: string; title: string }
 export type PromptAction = 'take-notes' | 'close' | 'stop' | 'keep-going'
 

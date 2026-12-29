@@ -4,6 +4,7 @@ import type { Prompt } from './detect'
 import type { Meeting } from './store'
 import type { PromptAction, PromptView } from '../shared/types'
 import { t } from '../shared/i18n'
+import { isSpoken, type Spoken } from '../shared/spoken'
 import { floatingType, floatOverFullScreen } from './float'
 
 const BACKGROUND = process.env.YOGURT_BACKGROUND === '1'
@@ -12,7 +13,7 @@ const ACTIONS: readonly string[] = ['take-notes', 'close', 'stop', 'keep-going']
 /** the card at the top right: small, frameless, on top of everything, never takes focus from what the person is doing */
 function createCard(kind: PromptView['kind'], os = 'darwin'): BrowserWindow {
   const { workArea } = screen.getPrimaryDisplay()
-  const width = kind === 'start' ? 381 : 380, height = kind === 'start' ? 60 : 128
+  const width = kind === 'start' ? 381 : 380, height = kind === 'start' ? 98 : 128
   const background = () => nativeTheme.shouldUseDarkColors ? '#29292B' : '#FFFFFF'
   const type = floatingType(os)
   const w = new BrowserWindow({
@@ -39,7 +40,9 @@ function createCard(kind: PromptView['kind'], os = 'darwin'): BrowserWindow {
 export function createPrompts(d: {
   /** is a Yogurt window on screen? If not, a system notification says it too */
   windowVisible(): boolean
-  takeNotes(p: Prompt): void
+  takeNotes(p: Prompt, spoken?: Spoken): void
+  /** what the card's language choice starts on */
+  defaultSpoken?(): Spoken
   stop(meetingId: string): void
   dismissed(key: string): void
   keepGoing(): void
@@ -61,12 +64,12 @@ export function createPrompts(d: {
     notice?.n?.close(); notice = null
   }
   /** a button on the card, or a click on its notification (the card's yes: take notes, or stop) */
-  const act = (action: PromptAction) => {
+  const act = (action: PromptAction, spoken?: Spoken) => {
     const v = view, p = prompt
     close()
     if (!v) return
     if (v.kind === 'start') {
-      if (action === 'take-notes' && p) d.takeNotes(p)
+      if (action === 'take-notes' && p) d.takeNotes(p, spoken ?? v.spoken)
       else d.dismissed(v.key)
     } else if (action === 'stop') d.stop(v.meetingId)
     else d.keepGoing()
@@ -97,10 +100,10 @@ export function createPrompts(d: {
   }
 
   ipcMain.handle('prompt:state', () => view)
-  ipcMain.handle('prompt:act', (_e, action: unknown) => { if (ACTIONS.includes(action as PromptAction)) act(action as PromptAction) })
+  ipcMain.handle('prompt:act', (_e, action: unknown, spoken: unknown) => { if (ACTIONS.includes(action as PromptAction)) act(action as PromptAction, isSpoken(spoken) ? spoken : undefined) })
 
   return {
-    offer(p: Prompt) { prompt = p; show({ kind: 'start', key: p.key, app: p.app, title: p.title }) },
+    offer(p: Prompt) { prompt = p; show({ kind: 'start', key: p.key, app: p.app, title: p.title, spoken: d.defaultSpoken?.() }) },
     askStop(m: Meeting) { prompt = null; show({ kind: 'stop', meetingId: m.id, title: m.title }) },
     hide: close,
     /** the recording stopped by itself because the call ended: no card, a notification while Yogurt is away; clicking it opens the note to resume */
